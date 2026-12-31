@@ -85,6 +85,7 @@ async function openWorkspace() {
   }
   await Promise.all([loadEvents(), loadProfile()]);
   showScreen(true);
+  AdminGiveaway.load();
 }
 
 async function loadEvents() {

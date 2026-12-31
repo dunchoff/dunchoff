@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Onest:wght@300;400;500;600;700&family=Unbounded:wght@800;900&display=swap" />
-  <link rel="stylesheet" href="../styles.css?v=quiz-1" />
-  <link rel="stylesheet" href="admin.css?v=6" />
+  <link rel="stylesheet" href="../styles.css?v=quiz-2" />
+  <link rel="stylesheet" href="admin.css?v=7" />
 </head>
 <body>
   <div class="admin">
@@ -37,6 +37,25 @@
           <button class="button primary" id="add-event" type="button">Додати івент</button>
         </div>
         <div class="rows" id="rows"></div>
+      </section>
+
+      <section class="box" id="giveaway" aria-labelledby="admin-giveaway">
+        <div class="section-head">
+          <h2 id="admin-giveaway">Розіграш</h2>
+          <select id="giveaway-draw" aria-label="Який розіграш"></select>
+        </div>
+        <p class="hint" id="giveaway-hint">Познач, за що глядач отримав квитки. Квитки за вікторину додаються самі.</p>
+        <form class="give-add" id="giveaway-form">
+          <label>Нік на Twitch <input name="nick" maxlength="50" autocomplete="off" autocapitalize="off" spellcheck="false" required /></label>
+          <div class="give-ways" id="giveaway-ways"></div>
+          <button class="button primary" type="submit">Додати</button>
+        </form>
+        <div class="give-rows" id="giveaway-rows"></div>
+        <div class="give-foot">
+          <p id="giveaway-total"></p>
+          <button class="button" id="giveaway-copy" type="button">Скопіювати для колеса</button>
+        </div>
+        <p class="hint" id="giveaway-note" role="status"></p>
       </section>
 
       <form class="box" id="profile">
@@ -91,6 +110,8 @@
 
   <script src="../shared/db.js?v=3"></script>
   <script src="../data/events.js?v=7"></script>
-  <script src="admin.js?v=4"></script>
+  <script src="../shared/draws.js?v=1"></script>
+  <script src="giveaway.js?v=1"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>

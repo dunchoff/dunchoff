@@ -13,14 +13,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Onest:wght@300;400;500;600;700&family=Unbounded:wght@800;900&display=swap" />
-  <link rel="stylesheet" href="../styles.css?v=quiz-1" />
-  <link rel="stylesheet" href="quiz.css?v=1" />
+  <link rel="stylesheet" href="../styles.css?v=quiz-2" />
+  <link rel="stylesheet" href="quiz.css?v=2" />
 </head>
 <body>
   <div class="backdrop" aria-hidden="true"></div>
   <div class="shell">
     <div class="topbar">
-      <a class="home" href="../" aria-label="На головну"><span class="logo"><img src="../assets/images/logo-mark.png" alt="" width="24" height="24" /></span><span class="home-text">на головну</span></a>
+      <a class="home" href="../index.html" aria-label="На головну"><span class="logo"><img src="../assets/images/logo-mark.png" alt="" width="24" height="24" /></span><span class="home-text">на головну</span></a>
       <a class="banner" href="https://www.twitch.tv/dunchoff" target="_blank" rel="noreferrer">
         <img src="../assets/icons/social/twitch-negative.png" alt="" width="30" height="30" />
         <span><b>Дивитись стрім</b><small>twitch.tv/dunchoff</small></span>
@@ -35,6 +35,7 @@
       <h1>вікторина</h1>
       <p class="hero-lead">Вгадуй ігри, фільми й серіали в чаті на стрімі.</p>
       <p class="hero-copy">Хто перший напише правильну відповідь, отримує бал. Введи свій нік і дізнайся, на якому ти місці.</p>
+      <p class="quiz-draws"><a class="event-link" href="../giveaway/index.html">Перший за місяць отримує квиток на розіграш →</a></p>
       <form class="quiz-search">
         <input class="search" id="nick" type="text" maxlength="50" placeholder="Твій нік на Twitch" aria-label="Твій нік на Twitch" autocomplete="off" autocapitalize="off" spellcheck="false" />
         <button class="button-main" type="submit">Знайти</button>
@@ -58,6 +59,7 @@
   </div>
 
   <script src="../shared/db.js?v=3"></script>
-  <script src="quiz.js?v=1"></script>
+  <script src="../shared/page.js?v=1"></script>
+  <script src="quiz.js?v=2"></script>
 </body>
 </html>

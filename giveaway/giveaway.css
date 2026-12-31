@@ -1,0 +1,42 @@
+/* Сторінка розіграшів. Спільні елементи беруться зі styles.css і quiz.css. */
+.draws { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.draw { display: grid; gap: 14px; padding: 22px 20px; border: 1px solid var(--card-line); border-radius: 20px; background: var(--card); }
+.draw.active { border-color: var(--accent-text); box-shadow: 0 0 30px var(--glow); }
+.draw-state { justify-self: start; }
+.draw h2 { font: 800 1.35rem/1.2 var(--display); letter-spacing: -.02em; }
+.draw-extra { color: var(--gold); font-weight: 600; overflow-wrap: anywhere; }
+.draw ol { display: grid; margin: 0; padding: 0; list-style: none; }
+.draw li { display: grid; gap: 2px; padding: 11px 0; border-top: 1px solid var(--line); }
+.draw li small { color: var(--muted); font: 400 .75rem/1.4 var(--mono); }
+.draw li span { overflow-wrap: anywhere; color: var(--muted); }
+.draw li.won span { color: var(--green); font-weight: 600; }
+.draw li.leading span { color: var(--text); font-weight: 600; }
+.draw li.leading small { color: var(--accent-text); }
+.draw-tickets { padding-top: 13px; border-top: 1px solid var(--line); font-size: .9rem; }
+.draws-note { margin-top: 16px; color: var(--muted); }
+.draws-note:empty { display: none; }
+
+@media (max-width: 860px) {
+  .draws { grid-template-columns: minmax(0, 1fr); }
+}
+
+.give { display: grid; gap: 46px; padding-bottom: 20px; }
+.give > section { min-width: 0; }
+.give > section > h2 { font-size: 1.35rem; }
+.give-text { max-width: 68ch; margin-top: 12px; color: var(--muted); }
+.give-text strong { color: var(--text); font-weight: 600; }
+.give .draws { margin-top: 20px; }
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: way; }
+.ways li { display: grid; align-content: start; gap: 5px; padding: 18px 20px; border: 1px solid var(--card-line); border-radius: 20px; background: var(--card); counter-increment: way; }
+.ways li::before { content: counter(way); color: var(--accent-text); font: 700 1.5rem/1 var(--mono); margin-bottom: 5px; }
+.ways b { font-weight: 600; font-size: 1.05rem; }
+.ways span { color: var(--muted); font-size: .92rem; }
+.rules { display: grid; gap: 6px; margin: 20px 0 0; padding-left: 20px; color: var(--muted); font-size: .92rem; }
+@media (max-width: 860px) {
+  .ways { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+.people { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.people:empty { display: none; }
+.people li { display: flex; align-items: center; gap: 9px; max-width: 100%; padding: 7px 8px 7px 14px; border: 1px solid var(--card-line); border-radius: 999px; background: var(--card); }
+.people b { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.people span { flex: none; display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 .82rem/1 var(--mono); }

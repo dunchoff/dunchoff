@@ -65,7 +65,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .shell { width: min(1040px, 100%); margin: 0 auto; padding: 36px 32px 8px; }
 
 .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
-.topbar-start { display: flex; align-items: center; }
+.topbar-start, .topbar-end { display: flex; align-items: center; }
 .logo, .theme, .quiz-link { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); }
 .logo img { width: 25px; height: 25px; }
 .theme { justify-self: end; padding: 0; color: var(--muted); transition: color .2s, border-color .2s; }
@@ -306,7 +306,11 @@ button.season:hover { border-color: var(--tone); }
   .games img { width: 94px; height: 44px; }
   .shell { padding: 22px 20px 8px; }
   .topbar { gap: 10px; }
-  /* На телефоні для двох кружечків замало місця, тому лишається значок вікторини. */
+  .topbar:has(.topbar-end) { grid-template-columns: auto 1fr auto; gap: 8px; }
+  .topbar-end { gap: 8px; }
+  .topbar:has(.topbar-end) .banner { justify-self: center; padding: 11px 14px; }
+  .topbar:has(.topbar-end) .banner img { display: none; }
+  /* На телефоні місця обмаль, тому лишаються кнопки вікторини, розіграшів і теми. */
   .topbar-start .logo { display: none; }
   .quiz-link { margin: 0; }
   .banner { gap: 11px; padding: 11px 16px 11px 13px; }
@@ -336,4 +340,9 @@ button.season:hover { border-color: var(--tone); }
   *, *::before, *::after, ::backdrop { transition: none !important; animation: none !important; }
   .card, .games li, .entry-poster, .games img, .socials a, .socials .brand { transform: none !important; }
   .banner::after { display: none; }
+}
+@media (max-width: 350px) {
+  .topbar:has(.topbar-end) .banner { padding: 11px 9px; }
+  .topbar:has(.topbar-end) .banner b { font-size: .7rem; }
+  .topbar:has(.topbar-end) .banner small { font-size: .62rem; }
 }

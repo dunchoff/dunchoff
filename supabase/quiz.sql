@@ -23,6 +23,14 @@ create table if not exists public.quiz_settings (
 alter table public.quiz_settings enable row level security;
 revoke all on public.quiz_settings from anon, authenticated;
 
+-- Коли обнуляли бали. Обнулення діє лише на свій місяць, тому квитки за минулі місяці не зникають.
+create table if not exists public.quiz_resets (at timestamptz primary key);
+alter table public.quiz_resets enable row level security;
+revoke all on public.quiz_resets from anon, authenticated;
+insert into public.quiz_resets (at)
+select reset_at from public.quiz_settings where reset_at > '-infinity'
+on conflict (at) do nothing;
+
 -- Приймає бали від вікторини. Без правильного ключа нічого не робить.
 create or replace function public.quiz_sync(p_secret text, p_wins jsonb default '[]', p_reset_at timestamptz default null)
 returns integer
@@ -42,6 +50,7 @@ begin
 
   if p_reset_at is not null then
     update public.quiz_settings set reset_at = greatest(reset_at, least(p_reset_at, now()));
+    insert into public.quiz_resets (at) values (least(p_reset_at, now())) on conflict (at) do nothing;
   end if;
 
   -- Повторно надісланий бал має той самий id, тому двічі не зарахується.
@@ -84,10 +93,42 @@ as $$
   );
 $$;
 
+-- Хто перший у кожному місяці року. Для сторінки розіграшів.
+-- За однакових балів перший той, хто набрав їх раніше.
+create or replace function public.quiz_months(p_year integer)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with months as (
+    select month,
+      make_timestamp(p_year, month, 1, 0, 0, 0) at time zone 'Europe/Kiev' as starts,
+      (make_timestamp(p_year, month, 1, 0, 0, 0) + interval '1 month') at time zone 'Europe/Kiev' as ends
+    from generate_series(1, 12) as month
+    where p_year between 2000 and 2100
+  ), players as (
+    select months.month, win.login, (array_agg(win.name order by win.won_at desc))[1] as name,
+      sum(win.points) as points, max(win.won_at) as reached
+    from months
+    join public.quiz_wins as win on win.won_at >= months.starts and win.won_at < months.ends
+    where win.won_at > coalesce(
+      (select max(at) from public.quiz_resets where at >= months.starts and at < months.ends), '-infinity')
+    group by months.month, win.login
+  ), leaders as (
+    select distinct on (month) month, login, name, points
+    from players order by month, points desc, reached, login
+  )
+  select coalesce(jsonb_agg(to_jsonb(leaders) order by month), '[]'::jsonb) from leaders;
+$$;
+
 revoke all on function public.quiz_sync(text, jsonb, timestamptz) from public;
 revoke all on function public.quiz_board(boolean, text) from public;
+revoke all on function public.quiz_months(integer) from public;
 grant execute on function public.quiz_sync(text, jsonb, timestamptz) to anon, authenticated;
 grant execute on function public.quiz_board(boolean, text) to anon, authenticated;
+grant execute on function public.quiz_months(integer) to anon, authenticated;
 
 commit;
 
