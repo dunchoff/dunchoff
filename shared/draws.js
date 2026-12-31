@@ -1,13 +1,14 @@
 // Розіграші року. Спільне для сторінки розіграшів та адмінки.
 // months - за які місяці рейтингу дають квитки.
-// Коли визначишся з призом або переможцем, впиши їх у prize та winner, і вони з'являться на картці.
+// Коли визначишся з призом, впиши його в prize, і він з'явиться на картці. Статус і переможець змінюються в адмінці.
 window.Giveaway = (() => {
   const DRAWS = [
-    { month: 3, title: 'Березень', months: [1, 2], prize: '', winner: '' },
-    { month: 7, title: 'Липень', months: [3, 4, 5, 6], prize: '', winner: '' },
-    { month: 12, title: 'Грудень', months: [7, 8, 9, 10, 11], prize: '', winner: '' },
+    { month: 3, title: 'Березень', months: [1, 2], prize: '' },
+    { month: 7, title: 'Липень', months: [3, 4, 5, 6], prize: '' },
+    { month: 12, title: 'Грудень', months: [7, 8, 9, 10, 11], prize: '' },
   ];
   const FIRST_YEAR = 2027; // з цього року рейтинг дає квитки
+  const STATUSES = { soon: 'Очікується', active: 'Активний', done: 'Завершено' };
   // Ручні квитки: по одному за кожен спосіб.
   const WAYS = { by_points: '1000 балів', by_sub: 'Сабка', by_gift: 'Подарована сабка' };
 
@@ -21,9 +22,9 @@ window.Giveaway = (() => {
     return get('year') < FIRST_YEAR ? { year: FIRST_YEAR, month: 0 } : { year: get('year'), month: get('month') };
   }
 
-  // Найближчий розіграш, у якому ще немає переможця.
+  // Найближчий розіграш за календарем.
   function getNextDraw(now) {
-    return DRAWS.find((draw) => draw.month >= now.month && !draw.winner) || DRAWS.at(-1);
+    return DRAWS.find((draw) => draw.month >= now.month) || DRAWS.at(-1);
   }
 
   // Зводить ручні квитки з квитками за вікторину. leaders - відповідь quiz_months.
@@ -69,6 +70,13 @@ window.Giveaway = (() => {
     requireRows(await DB.write('DELETE', `giveaway_entries?year=eq.${now.year}&month=eq.${draw.month}&login=eq.${encodeURIComponent(person.login)}`));
   }
 
+  // Поки адмін нічого не зберіг, розіграш очікується.
+  const getState = (states, draw) => states.find((state) => state.month === draw.month) || { status: 'soon', winner: '' };
+  const readStates = (now) => DB.read(`giveaway_draws?select=month,status,winner&year=eq.${now.year}`);
+  async function saveState(draw, now, status, winner) {
+    requireRows(await DB.write('POST', 'giveaway_draws', { year: now.year, month: draw.month, status, winner }, 'resolution=merge-duplicates,return=representation'));
+  }
+
   const cleanNick = (value) => value.trim().replace(/^@/, '');
   const newPerson = (nick) => ({ entry: null, login: nick.toLowerCase(), name: nick, quizMonths: [] });
 
@@ -76,5 +84,5 @@ window.Giveaway = (() => {
   const readYearEntries = (now) => DB.read(`giveaway_entries?select=*&year=eq.${now.year}`);
   const readLeaders = (now) => DB.read(`rpc/quiz_months?p_year=${now.year}`);
 
-  return { DRAWS, WAYS, monthName, getNow, getNextDraw, countTickets, findPerson, readEntries, readYearEntries, readLeaders, savePerson, removePerson, cleanNick, newPerson };
+  return { DRAWS, STATUSES, WAYS, getState, readStates, saveState, monthName, getNow, getNextDraw, countTickets, findPerson, readEntries, readYearEntries, readLeaders, savePerson, removePerson, cleanNick, newPerson };
 })();

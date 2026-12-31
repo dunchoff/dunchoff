@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Onest:wght@300;400;500;600;700&family=Unbounded:wght@800;900&display=swap" />
   <link rel="stylesheet" href="../styles.css?v=quiz-4" />
-  <link rel="stylesheet" href="admin.css?v=7" />
+  <link rel="stylesheet" href="admin.css?v=8" />
 </head>
 <body>
   <div class="admin">
@@ -44,6 +44,12 @@
           <h2 id="admin-giveaway">Розіграш</h2>
           <select id="giveaway-draw" aria-label="Який розіграш"></select>
         </div>
+        <form class="give-add give-state" id="giveaway-state">
+          <label>Статус <select name="status"></select></label>
+          <label>Переможець <input name="winner" list="giveaway-people" maxlength="50" placeholder="ще немає" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
+          <datalist id="giveaway-people"></datalist>
+          <button class="button primary" type="submit">Зберегти</button>
+        </form>
         <p class="hint" id="giveaway-hint">Познач, за що глядач отримав квитки. Квитки за вікторину додаються самі.</p>
         <form class="give-add" id="giveaway-form">
           <label>Нік на Twitch <input name="nick" maxlength="50" autocomplete="off" autocapitalize="off" spellcheck="false" required /></label>
@@ -110,8 +116,8 @@
 
   <script src="../shared/db.js?v=3"></script>
   <script src="../data/events.js?v=7"></script>
-  <script src="../shared/draws.js?v=2"></script>
-  <script src="giveaway.js?v=2"></script>
+  <script src="../shared/draws.js?v=3"></script>
+  <script src="giveaway.js?v=3"></script>
   <script src="admin.js?v=5"></script>
 </body>
 </html>

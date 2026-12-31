@@ -5,10 +5,13 @@ window.AdminGiveaway = (() => {
   const box = get('');
   const drawSelect = get('-draw');
   const form = get('-form');
+  const stateForm = get('-state');
+  let shownState = '';
   let people = [];
   let request = 0;
 
   const now = Giveaway.getNow();
+  stateForm.elements.status.append(...Object.entries(Giveaway.STATUSES).map(([value, text]) => new Option(text, value)));
   drawSelect.append(...Giveaway.DRAWS.map((draw) => new Option(`${draw.title} ${now.year}`, draw.month)));
   drawSelect.value = Giveaway.getNextDraw(now).month;
 
@@ -93,9 +96,19 @@ window.AdminGiveaway = (() => {
 
   function render() {
     const tickets = people.reduce((sum, person) => sum + person.total, 0);
+    get('-people').replaceChildren(...people.filter((person) => person.total).map((person) => new Option('', person.name)));
     get('-rows').replaceChildren(...people.map(createRow));
     get('-total').textContent = people.length ? `Учасників: ${people.filter((person) => person.total).length}, квитків: ${tickets}` : 'Учасників ще немає.';
     get('-copy').hidden = !tickets;
+  }
+
+  // Оновлює статус лише тоді, коли він змінився в базі, щоб не стерти ще не збережене.
+  function showState(draw, { status, winner }) {
+    const key = JSON.stringify([draw.month, status, winner]);
+    if (key === shownState) return;
+    shownState = key;
+    stateForm.elements.status.value = status;
+    stateForm.elements.winner.value = winner;
   }
 
   async function load() {
@@ -103,19 +116,22 @@ window.AdminGiveaway = (() => {
     const draw = getDraw();
     get('-note').textContent = '';
     try {
-      const [entries, leaders] = await Promise.all([Giveaway.readEntries(draw, now), Giveaway.readLeaders(now)]);
+      const [entries, leaders, states] = await Promise.all([Giveaway.readEntries(draw, now), Giveaway.readLeaders(now), Giveaway.readStates(now)]);
       if (current !== request) return;
       people = Giveaway.countTickets(draw, now, entries, leaders);
+      showState(draw, Giveaway.getState(states, draw));
       form.hidden = false;
+      stateForm.hidden = false;
       render();
     } catch (error) {
       if (current !== request) return;
       console.error(error);
       people = [];
       form.hidden = true;
+      stateForm.hidden = true;
       render();
       get('-total').textContent = '';
-      get('-note').textContent = error.status === 404 ? 'Щоб додавати учасників, запусти supabase/giveaway.sql у Supabase.' : DB.describeError(error);
+      get('-note').textContent = error.status === 404 ? 'Щоб керувати розіграшем, запусти supabase/giveaway.sql у Supabase.' : DB.describeError(error);
     }
   }
 
@@ -135,6 +151,17 @@ window.AdminGiveaway = (() => {
       form.reset();
     }, `Збережено: ${person.name}.`);
     form.elements.nick.focus();
+  });
+
+  // Є переможець - розіграш завершено. За потреби статус можна змінити перед збереженням.
+  stateForm.elements.winner.addEventListener('input', (event) => {
+    if (event.target.value.trim()) stateForm.elements.status.value = 'done';
+  });
+  stateForm.addEventListener('submit', (submit) => {
+    submit.preventDefault();
+    const { status, winner } = stateForm.elements;
+    const draw = getDraw();
+    change(() => Giveaway.saveState(draw, now, status.value, Giveaway.cleanNick(winner.value)), `Збережено: ${draw.title}, ${Giveaway.STATUSES[status.value].toLowerCase()}.`);
   });
 
   drawSelect.addEventListener('change', load);

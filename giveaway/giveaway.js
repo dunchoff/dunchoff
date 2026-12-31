@@ -1,4 +1,4 @@
-// Сторінка розіграшів. Самі розіграші, призи й переможці записані в shared/draws.js.
+// Сторінка розіграшів. Самі розіграші та призи записані в shared/draws.js, статус і переможця адмін ставить в адмінці.
 function createMonth(month, now, leaders) {
   const leader = leaders?.find((item) => item.month === month);
   const row = node('li', '', '');
@@ -11,13 +11,6 @@ function createMonth(month, now, leaders) {
   row.classList.toggle('won', month < now.month && Boolean(leader));
   row.append(node('small', '', Giveaway.monthName(month) + (isNow ? ' · зараз веде' : '')), node('span', '', text));
   return row;
-}
-
-function getState(draw, now) {
-  if (draw.winner || now.month > draw.month) return { text: 'Завершено', tone: 'done' };
-  if (now.month === draw.month) return { text: 'Цього місяця', tone: 'live' };
-  if (draw.months.includes(now.month)) return { text: 'Збираємо квитки', tone: '' };
-  return { text: 'Попереду', tone: 'done' };
 }
 
 let isAdmin = false;
@@ -141,15 +134,18 @@ function createEditor(draw, now, people) {
   return form;
 }
 
-// leaders та entries порожні (null), поки не завантажились або недоступні.
-function createDraw(draw, now, leaders, entries) {
+// leaders, entries та states порожні (null), поки не завантажились або недоступні.
+function createDraw(draw, now, leaders, entries, states) {
   const card = node('section', 'draw', '');
   card.dataset.draw = draw.month;
-  const state = getState(draw, now);
-  card.classList.toggle('active', !draw.winner && (draw.months.includes(now.month) || now.month === draw.month));
-  card.append(node('span', `badge draw-state ${state.tone}`, state.text), node('h2', '', `${draw.title} ${now.year}`));
+  const state = states && Giveaway.getState(states, draw);
+  if (state) {
+    card.classList.toggle('active', state.status === 'active');
+    card.append(node('span', `badge draw-state ${state.status === 'active' ? 'live' : 'done'}`, Giveaway.STATUSES[state.status]));
+  }
+  card.append(node('h2', '', `${draw.title} ${now.year}`));
   if (draw.prize) card.append(node('p', 'draw-extra', `Приз: ${draw.prize}`));
-  if (draw.winner) card.append(node('p', 'draw-extra', `Переможець: ${draw.winner}`));
+  if (state?.winner) card.append(node('p', 'draw-extra', `🏆 Переможець: ${state.winner}`));
   const list = node('ol', '', '');
   list.append(...draw.months.map((month) => createMonth(month, now, leaders)));
   const tickets = draw.months.filter((month) => month < now.month && leaders?.some((leader) => leader.month === month)).length;
@@ -159,24 +155,25 @@ function createDraw(draw, now, leaders, entries) {
   return card;
 }
 
-function render(now, leaders, entries) {
-  document.querySelector('#draws').replaceChildren(...Giveaway.DRAWS.map((draw) => createDraw(draw, now, leaders, entries)));
+function render(now, leaders, entries, states) {
+  document.querySelector('#draws').replaceChildren(...Giveaway.DRAWS.map((draw) => createDraw(draw, now, leaders, entries, states)));
 }
 
 async function load() {
   const now = Giveaway.getNow();
   const note = document.querySelector('#note');
-  if (!document.querySelector('.draw')) render(now, null, null);
+  if (!document.querySelector('.draw')) render(now, null, null, null);
   if (!now.month) note.textContent = `Рейтинг на квитки стартує 1 січня ${now.year} року.`;
 
-  const [leaders, entries, admin] = await Promise.allSettled([now.month ? Giveaway.readLeaders(now) : [], Giveaway.readYearEntries(now), DB.hasSession() && DB.isAdmin()]);
+  const [leaders, entries, states, admin] = await Promise.allSettled([now.month ? Giveaway.readLeaders(now) : [], Giveaway.readYearEntries(now), Giveaway.readStates(now), DB.hasSession() && DB.isAdmin()]);
   isAdmin = admin.value === true;
   if (leaders.status === 'rejected') {
     console.warn('Переможці місяців недоступні', leaders.reason);
     note.textContent = 'Лідери зараз недоступні. Зазирни трохи пізніше.';
   }
   if (entries.status === 'rejected') console.warn('Список учасників недоступний', entries.reason);
-  render(now, leaders.value ?? null, entries.value ?? null);
+  if (states.status === 'rejected') console.warn('Статуси розіграшів недоступні', states.reason);
+  render(now, leaders.value ?? null, entries.value ?? null, states.value ?? null);
 }
 
 load();

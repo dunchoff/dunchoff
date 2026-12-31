@@ -26,6 +26,8 @@
 .give-text { max-width: 68ch; margin-top: 12px; color: var(--muted); }
 .give-text strong { color: var(--text); font-weight: 600; }
 .give .draws { margin-top: 20px; }
+.ways-alert { margin-top: 16px; padding: 14px 18px; border: 1px solid var(--gold); border-radius: 16px; background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.ways-alert strong { color: var(--gold); font-weight: 700; }
 .ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: way; }
 .ways li { display: grid; align-content: start; gap: 5px; padding: 18px 20px; border: 1px solid var(--card-line); border-radius: 20px; background: var(--card); counter-increment: way; }
 .ways li::before { content: counter(way); color: var(--accent-text); font: 700 1.5rem/1 var(--mono); margin-bottom: 5px; }
@@ -57,3 +59,12 @@
 .draw-plain:hover { color: var(--text); }
 .draw-plain[hidden], .draw-people-hint:empty { display: none; }
 .draw-editor :disabled { opacity: .55; cursor: default; }
+.draw-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.draw-tabs .month { padding: 0 16px; }
+.past { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.past[hidden] { display: none; }
+.people li.winner { border-color: var(--gold); }
+.people li.winner b { color: var(--gold); font-weight: 700; }
+@media (max-width: 860px) {
+  .past { grid-template-columns: minmax(0, 1fr); }
+}

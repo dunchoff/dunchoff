@@ -25,6 +25,26 @@ drop policy if exists "Admin manages giveaway entries" on public.giveaway_entrie
 create policy "Admin manages giveaway entries" on public.giveaway_entries
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+-- Статус і переможець кожного розіграшу.
+create table if not exists public.giveaway_draws (
+  year integer not null check (year between 2026 and 2100),
+  month integer not null check (month in (3, 7, 12)),
+  status text not null default 'soon' check (status in ('soon', 'active', 'done')),
+  winner text not null default '' check (length(winner) <= 50),
+  primary key (year, month)
+);
+alter table public.giveaway_draws enable row level security;
+revoke all on public.giveaway_draws from anon, authenticated;
+grant select on public.giveaway_draws to anon;
+grant select, insert, update, delete on public.giveaway_draws to authenticated;
+
+drop policy if exists "Public can read giveaway draws" on public.giveaway_draws;
+create policy "Public can read giveaway draws" on public.giveaway_draws
+  for select to anon, authenticated using (true);
+drop policy if exists "Admin manages giveaway draws" on public.giveaway_draws;
+create policy "Admin manages giveaway draws" on public.giveaway_draws
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 commit;
 
 notify pgrst, 'reload schema';
