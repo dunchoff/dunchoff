@@ -185,8 +185,7 @@ h1 { font: 900 clamp(2.1rem, 6vw, 3.8rem)/1.02 var(--display); letter-spacing: -
 .event-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
 .event-more { position: relative; z-index: 1; min-height: 32px; padding: 0 13px; border: 1px solid var(--accent-line); border-radius: 9px; color: var(--accent-text); background: var(--accent-soft); font-size: .84rem; font-weight: 600; transition: border-color .2s; }
 .event-more:hover { border-color: var(--accent-text); }
-.seasons .event-link { margin: 0 4px; }
-@media (min-width: 861px) { .event-summary { -webkit-line-clamp: 4; } .seasons .event-link { margin: 0; } }
+@media (min-width: 861px) { .event-summary { -webkit-line-clamp: 4; } }
 .seasons { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; }
 .season { --tone: #a78bfa; position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 32px; padding: 0 13px; border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); border-radius: 16px; color: var(--tone); background: color-mix(in srgb, var(--tone) 13%, transparent); font-size: .82rem; font-weight: 600; transition: border-color .2s, background .2s; }
 button.season:hover { border-color: var(--tone); }
@@ -376,7 +375,9 @@ a.story-card:hover { border-color: var(--gold-ink); }
   .socials { margin: 22px 0 32px; }
   .tool { width: 44px; height: 44px; }
   .chip { min-height: 38px; }
-  .event-cover { width: 84px; height: 84px; }
+  .event-cover { width: 76px; height: 76px; }
+  .event-actions { gap: 6px 10px; }
+  .event-more { padding: 0 11px; }
   .event { flex-wrap: wrap; gap: 12px 14px; }
   .event .badge { position: absolute; top: 10px; left: 10px; background: var(--surface); }
   .footer-inner { grid-template-columns: 1fr 1fr; padding: 36px 20px 22px; }

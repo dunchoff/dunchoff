@@ -164,23 +164,19 @@ function createEventCard(item) {
   more.setAttribute('aria-label', `Детальніше: ${item.title}`);
   more.addEventListener('click', () => openDetails(item));
   actions.append(more);
-  const hasSeasons = item.sections.length > 0;
-  let link = null;
   if (item.link) {
-    // Якщо є сезони, анонс стоїть останнім у їхньому ряду.
-    link = node('a', 'event-link', item.kind.action);
+    const link = node('a', 'event-link', item.kind.action);
     link.href = item.link;
     link.target = '_blank';
     link.rel = 'noreferrer';
-    if (!hasSeasons) actions.append(link);
+    actions.append(link);
   } else {
     actions.append(node('span', 'event-soon', 'Посилання з’явиться згодом'));
   }
   body.append(actions);
-  if (hasSeasons) {
+  if (item.sections.length) {
     const seasons = node('div', 'seasons');
     seasons.append(...item.sections.map((section) => createSeasonButton(section, () => openDetails(item, section))));
-    if (link) seasons.append(link);
     body.append(seasons);
   }
   card.append(cover, body);
