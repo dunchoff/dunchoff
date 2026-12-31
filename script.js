@@ -195,6 +195,41 @@ function renderNow() {
   now.onclick = () => openDetails(event);
 }
 
+const pluralForm = new Intl.PluralRules('uk');
+
+function countOf(number, one, few, many) {
+  const word = { one, few }[pluralForm.select(number)] || many;
+  return `${number.toLocaleString('uk-UA')} ${word}`;
+}
+
+// Статус Twitch. Поки він невідомий, нічого не показуємо, щоб не писати «офлайн» навмання.
+function renderStream(status) {
+  const stream = $('#stream');
+  const live = status?.live === true;
+  const followers = status?.followers == null ? '' : countOf(status.followers, 'фоловер', 'фоловери', 'фоловерів');
+  stream.hidden = !status;
+  stream.classList.toggle('on-air', live);
+  stream.title = live ? status.title : '';
+  stream.querySelector('small').textContent = live ? 'В ефірі' : 'Офлайн';
+  stream.querySelector('span').textContent = live ? status.game || 'Стрім' : followers;
+  stream.querySelector('em').textContent = live && status.viewers != null ? countOf(status.viewers, 'глядач', 'глядачі', 'глядачів') : '';
+  $('.banner').classList.toggle('on-air', live);
+  $('.banner small').textContent = live ? 'зараз в ефірі' : 'twitch.tv/dunchoff';
+}
+
+let streamCheckedAt = 0;
+
+async function loadStream() {
+  if (document.hidden || Date.now() - streamCheckedAt < 60000) return;
+  streamCheckedAt = Date.now();
+  try {
+    renderStream(await DB.callFunction('twitch-status'));
+  } catch (error) {
+    console.warn('Статус Twitch недоступний', error);
+    renderStream(null);
+  }
+}
+
 const FAVORITES = 'Улюблене';
 const LIST_STATUSES = {
   watched: { label: 'Переглянуто', tone: 'done' },
@@ -420,3 +455,6 @@ render.list();
 loadEvents();
 loadProfile();
 loadList();
+loadStream();
+setInterval(loadStream, 120000);
+document.addEventListener('visibilitychange', loadStream);

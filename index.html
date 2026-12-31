@@ -13,13 +13,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Onest:wght@300;400;500;600;700&family=Unbounded:wght@800;900&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=motion-4" />
+  <link rel="stylesheet" href="styles.css?v=quiz-1" />
 </head>
 <body>
   <div class="backdrop" aria-hidden="true"></div>
   <div class="shell" id="top">
     <div class="topbar">
-      <span class="logo"><img src="assets/images/logo-mark.png" alt="" width="24" height="24" /></span>
+      <div class="topbar-start">
+        <span class="logo"><img src="assets/images/logo-mark.png" alt="" width="24" height="24" /></span>
+        <a class="quiz-link" href="quiz/" aria-label="Топ вікторини" title="Топ вікторини"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 14v7M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4v1a4 4 0 0 0 4 4M17 6h3v1a4 4 0 0 1-4 4"/></svg></a>
+      </div>
       <a class="banner" data-link="twitch" href="https://www.twitch.tv/dunchoff" target="_blank" rel="noreferrer">
         <img src="assets/icons/social/twitch-negative.png" alt="" width="30" height="30" />
         <span><b>Дивитись стрім</b><small>twitch.tv/dunchoff</small></span>
@@ -36,7 +39,10 @@
         <p class="hero-lead">Стример і вчитель із Черкас.</p>
         <p class="hero-copy">Мене звати Владислав, мені 30, закінчив фізмат. На стрімах буває Hearthstone, Fortnite, Dota 2, CS і сингл-ігри, а ще багато IRL. Граю у своє задоволення, і кожен глядач може знайти щось для себе.</p>
       </div>
-      <button class="now" id="now" type="button" hidden><small></small><span></span></button>
+      <div class="hero-now">
+        <a class="now stream" id="stream" href="https://www.twitch.tv/dunchoff" target="_blank" rel="noreferrer" hidden><small></small><span></span><em></em></a>
+        <button class="now" id="now" type="button" hidden><small></small><span></span></button>
+      </div>
       <div class="avatar">
         <div class="avatar-photo"><img src="assets/images/avatar.jpg" alt="Dunchoff кричить у навушниках" width="600" height="600" /></div>
         <a class="avatar-badge" href="https://docs.google.com/spreadsheets/d/1SoRbiHNCZE-vEYS1S6FRXIZBpCx49elOZs5bVSABj1M/edit?usp=sharing" target="_blank" rel="noreferrer" aria-label="Список пройдених ігор" title="Список пройдених ігор">
@@ -89,6 +95,7 @@
         <h2 id="footer-sections">Розділи</h2>
         <a href="#events">Івенти</a>
         <a href="#list">Фільми та серіали</a>
+        <a href="quiz/">Топ вікторини</a>
         <a href="https://docs.google.com/spreadsheets/d/1SoRbiHNCZE-vEYS1S6FRXIZBpCx49elOZs5bVSABj1M/edit?usp=sharing" target="_blank" rel="noreferrer">Пройдені ігри</a>
       </nav>
       <nav aria-labelledby="footer-socials">
@@ -121,6 +128,6 @@
 
   <script src="shared/db.js?v=3"></script>
   <script src="data/events.js?v=7"></script>
-  <script src="script.js?v=motion-4"></script>
+  <script src="script.js?v=twitch-1"></script>
 </body>
 </html>

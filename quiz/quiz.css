@@ -1,0 +1,33 @@
+/* Сторінка топу вікторини. Кольори та спільні елементи беруться зі styles.css. */
+.shell { padding-bottom: 56px; }
+.home { display: inline-flex; align-items: center; justify-self: start; gap: 12px; color: var(--muted); font: 400 .8rem/1 var(--mono); }
+.home:hover { color: var(--text); }
+.home:hover .logo { border-color: var(--accent-text); }
+
+.quiz-head { margin: 34px 0 38px; }
+.quiz-search { display: flex; gap: 8px; max-width: 460px; margin-top: 22px; }
+.quiz-search .search { flex: 1; min-width: 0; }
+.quiz-search .button-main { min-height: 44px; margin: 0; border: 0; }
+
+.quiz-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.quiz-columns .panel { gap: 12px; }
+.quiz-me { color: var(--green); font-weight: 600; overflow-wrap: anywhere; }
+.quiz-me.missing { color: var(--muted); font-weight: 400; }
+.quiz-note { padding: 14px 0; color: var(--muted); }
+.quiz-me:empty, .quiz-note:empty, .quiz-list:empty { display: none; }
+.quiz-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.quiz-list li { display: flex; align-items: center; gap: 14px; min-height: 50px; padding: 8px 16px; border: 1px solid var(--card-line); border-radius: 14px; background: var(--card); }
+.quiz-list b { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.quiz-place { flex: none; min-width: 26px; color: var(--accent-text); font: 700 1rem/1 var(--mono); }
+.quiz-points { flex: none; color: var(--muted); font-size: .88rem; }
+.quiz-list .first { border-color: transparent; color: #fff; background: linear-gradient(100deg, #6d28d9, #9333ea 45%, #c026d3 78%, #db2777) border-box; }
+.quiz-list .first span { color: #fff; }
+.quiz-list .mine { outline: 2px solid var(--green); outline-offset: 1px; }
+
+@media (max-width: 860px) {
+  .quiz-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .home-text { display: none; }
+  .quiz-head .hero-lead, .quiz-head .hero-copy { margin-top: 12px; }
+}
