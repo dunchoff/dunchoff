@@ -1,5 +1,5 @@
 // Розділ «Розіграш» в адмінці: ручні квитки за бали каналу та сабки. Таблицю створює supabase/giveaway.sql.
-// showMessage, fail, busy і requireRows беруться з admin.js.
+// fail і busy беруться з admin.js.
 window.AdminGiveaway = (() => {
   const get = (id) => document.querySelector(`#giveaway${id}`);
   const box = get('');
@@ -27,13 +27,7 @@ window.AdminGiveaway = (() => {
   }
   get('-ways').append(...Object.keys(Giveaway.WAYS).map((way) => createCheck(way, false)));
 
-  async function save(person, changes) {
-    const { entry, login, name } = person;
-    const ways = Object.fromEntries(Object.keys(Giveaway.WAYS).map((way) => [way, changes[way] ?? entry?.[way] ?? false]));
-    requireRows(await DB.write('POST', 'giveaway_entries', {
-      year: now.year, month: getDraw().month, login, name, ...ways,
-    }, 'resolution=merge-duplicates,return=representation'));
-  }
+  const save = (person, changes) => Giveaway.savePerson(getDraw(), now, person, changes);
 
   // Виконує зміну й перечитує список, щоб на екрані завжди було те, що в базі.
   async function change(action, done) {
@@ -90,7 +84,7 @@ window.AdminGiveaway = (() => {
       remove.addEventListener('click', () => {
         const rest = person.quizMonths.length ? ' Квитки за вікторину залишаться.' : '';
         if (!confirm(`Прибрати ${person.name} з розіграшу?${rest}`)) return;
-        change(async () => requireRows(await DB.write('DELETE', `giveaway_entries?year=eq.${now.year}&month=eq.${getDraw().month}&login=eq.${encodeURIComponent(person.login)}`)), `Прибрано: ${person.name}.`);
+        change(() => Giveaway.removePerson(getDraw(), now, person), `Прибрано: ${person.name}.`);
       });
       row.append(remove);
     }
@@ -127,7 +121,7 @@ window.AdminGiveaway = (() => {
 
   form.addEventListener('submit', async (submit) => {
     submit.preventDefault();
-    const nick = form.elements.nick.value.trim().replace(/^@/, '');
+    const nick = Giveaway.cleanNick(form.elements.nick.value);
     const ways = Object.keys(Giveaway.WAYS).filter((way) => form.elements[way].checked);
     if (!nick) return;
     if (!ways.length) {
@@ -135,7 +129,7 @@ window.AdminGiveaway = (() => {
       return;
     }
     // Якщо глядач уже є у списку, нові позначки додаються до наявних.
-    const person = Giveaway.findPerson(people, nick) || { entry: null, login: nick.toLowerCase(), name: nick };
+    const person = Giveaway.findPerson(people, nick) || Giveaway.newPerson(nick);
     await change(async () => {
       await save(person, Object.fromEntries(ways.map((way) => [way, true])));
       form.reset();

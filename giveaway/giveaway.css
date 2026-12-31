@@ -6,12 +6,12 @@
 .draw h2 { font: 800 1.35rem/1.2 var(--display); letter-spacing: -.02em; }
 .draw-extra { color: var(--gold); font-weight: 600; overflow-wrap: anywhere; }
 .draw ol { display: grid; margin: 0; padding: 0; list-style: none; }
-.draw li { display: grid; gap: 2px; padding: 11px 0; border-top: 1px solid var(--line); }
-.draw li small { color: var(--muted); font: 400 .75rem/1.4 var(--mono); }
-.draw li span { overflow-wrap: anywhere; color: var(--muted); }
-.draw li.won span { color: var(--green); font-weight: 600; }
-.draw li.leading span { color: var(--text); font-weight: 600; }
-.draw li.leading small { color: var(--accent-text); }
+.draw ol li { display: grid; gap: 2px; padding: 11px 0; border-top: 1px solid var(--line); }
+.draw ol li small { color: var(--muted); font: 400 .75rem/1.4 var(--mono); }
+.draw ol li span { overflow-wrap: anywhere; color: var(--muted); }
+.draw ol li.won span { color: var(--green); font-weight: 600; }
+.draw ol li.leading span { color: var(--text); font-weight: 600; }
+.draw ol li.leading small { color: var(--accent-text); }
 .draw-tickets { padding-top: 13px; border-top: 1px solid var(--line); font-size: .9rem; }
 .draws-note { margin-top: 16px; color: var(--muted); }
 .draws-note:empty { display: none; }
@@ -35,8 +35,25 @@
 @media (max-width: 860px) {
   .ways { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
-.people { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
-.people:empty { display: none; }
-.people li { display: flex; align-items: center; gap: 9px; max-width: 100%; padding: 7px 8px 7px 14px; border: 1px solid var(--card-line); border-radius: 999px; background: var(--card); }
-.people b { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
-.people span { flex: none; display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 .82rem/1 var(--mono); }
+.draw-people { display: grid; gap: 11px; padding-top: 13px; border-top: 1px solid var(--line); }
+.draw-people h3 { font-size: .95rem; font-weight: 600; }
+.draw-people-hint { color: var(--muted); font-size: .8rem; }
+/* Довгий список гортається всередині картки. */
+.people { display: flex; flex-wrap: wrap; gap: 7px; max-height: 300px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.people li { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 5px 6px 5px 12px; border: 1px solid var(--line); border-radius: 999px; }
+.people b { min-width: 0; font-size: .9rem; font-weight: 500; overflow-wrap: anywhere; }
+.people span { flex: none; display: grid; place-items: center; min-width: 23px; height: 23px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 .76rem/1 var(--mono); }
+.people button { min-width: 0; padding: 0; border: 0; background: none; color: inherit; font-size: .9rem; font-weight: 500; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.people button:hover { color: var(--accent-text); }
+.draw-editor { display: grid; gap: 11px; padding-top: 13px; border-top: 1px dashed var(--line); }
+.draw-editor .search { width: 100%; min-width: 0; }
+.draw-editor .search:read-only { opacity: .7; }
+.draw-ways { display: grid; gap: 7px; font-size: .92rem; }
+.draw-ways label { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.draw-ways input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.draw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.draw-actions .button-main { min-height: 40px; margin: 0; border: 0; }
+.draw-plain { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--muted); font-size: .9rem; cursor: pointer; }
+.draw-plain:hover { color: var(--text); }
+.draw-plain[hidden], .draw-people-hint:empty { display: none; }
+.draw-editor :disabled { opacity: .55; cursor: default; }

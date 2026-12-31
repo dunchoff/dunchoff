@@ -52,8 +52,29 @@ window.Giveaway = (() => {
     return people.find((person) => [person.login, person.name.toLowerCase(), person.quizLogin, person.quizName].includes(key));
   }
 
+  // Якщо база не змінила жодного рядка, прав немає або запис уже видалено.
+  function requireRows(rows) {
+    if (!Array.isArray(rows) || !rows.length) throw Object.assign(new Error('Нічого не змінено'), { status: 403 });
+  }
+
+  // changes - лише ті способи, які змінилися, решта лишається як була.
+  async function savePerson(draw, now, person, changes) {
+    const ways = Object.fromEntries(Object.keys(WAYS).map((way) => [way, changes[way] ?? person.entry?.[way] ?? false]));
+    requireRows(await DB.write('POST', 'giveaway_entries', {
+      year: now.year, month: draw.month, login: person.login, name: person.name, ...ways,
+    }, 'resolution=merge-duplicates,return=representation'));
+  }
+
+  async function removePerson(draw, now, person) {
+    requireRows(await DB.write('DELETE', `giveaway_entries?year=eq.${now.year}&month=eq.${draw.month}&login=eq.${encodeURIComponent(person.login)}`));
+  }
+
+  const cleanNick = (value) => value.trim().replace(/^@/, '');
+  const newPerson = (nick) => ({ entry: null, login: nick.toLowerCase(), name: nick, quizMonths: [] });
+
   const readEntries = (draw, now) => DB.read(`giveaway_entries?select=*&year=eq.${now.year}&month=eq.${draw.month}`);
+  const readYearEntries = (now) => DB.read(`giveaway_entries?select=*&year=eq.${now.year}`);
   const readLeaders = (now) => DB.read(`rpc/quiz_months?p_year=${now.year}`);
 
-  return { DRAWS, WAYS, monthName, getNow, getNextDraw, countTickets, findPerson, readEntries, readLeaders };
+  return { DRAWS, WAYS, monthName, getNow, getNextDraw, countTickets, findPerson, readEntries, readYearEntries, readLeaders, savePerson, removePerson, cleanNick, newPerson };
 })();
