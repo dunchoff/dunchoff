@@ -203,18 +203,14 @@ function countOf(number, one, few, many) {
 }
 
 // Статус Twitch. Поки він невідомий, нічого не показуємо, щоб не писати «офлайн» навмання.
+// Під час стріму гра й глядачі видно в кнопці «Дивитись стрім».
 function renderStream(status) {
-  const stream = $('#stream');
   const live = status?.live === true;
-  const followers = status?.followers == null ? '' : countOf(status.followers, 'фоловер', 'фоловери', 'фоловерів');
-  stream.hidden = !status;
-  stream.classList.toggle('on-air', live);
-  stream.title = live ? status.title : '';
-  stream.querySelector('small').textContent = live ? 'В ефірі' : 'Офлайн';
-  stream.querySelector('span').textContent = live ? status.game || 'Стрім' : followers;
-  stream.querySelector('em').textContent = live && status.viewers != null ? countOf(status.viewers, 'глядач', 'глядачі', 'глядачів') : '';
-  $('.banner').classList.toggle('on-air', live);
-  $('.banner small').textContent = live ? 'зараз в ефірі' : 'twitch.tv/dunchoff';
+  const banner = $('.banner');
+  const viewers = live && status.viewers != null ? countOf(status.viewers, 'глядач', 'глядачі', 'глядачів') : '';
+  banner.classList.toggle('on-air', live);
+  banner.title = live ? status.title : '';
+  $('.banner small').textContent = live ? [viewers, status.game || 'зараз в ефірі'].filter(Boolean).join(' · ') : 'twitch.tv/dunchoff';
 }
 
 let streamCheckedAt = 0;

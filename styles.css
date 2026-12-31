@@ -105,14 +105,9 @@ h1 { font: 900 clamp(2.1rem, 6vw, 3.8rem)/1.02 var(--display); letter-spacing: -
 .now.live span { color: var(--green); }
 .now.soon span { color: var(--accent-text); }
 .now:hover span { text-decoration: underline; text-underline-offset: 4px; }
-.now em { color: var(--muted); font-size: .85rem; font-style: normal; }
-.now em:empty, .now span:empty { display: none; }
-.stream span { font-size: 1.05rem; }
-.stream.on-air span { font-size: 1.2rem; }
-.stream.on-air small, .stream.on-air span { color: var(--rose); }
-.stream.on-air small::before, .banner.on-air small::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; color: var(--rose); background: currentColor; animation: on-air 1.8s ease-out infinite; }
-.banner.on-air small::before { color: #fff; }
+.banner.on-air small::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; color: #fff; background: currentColor; animation: on-air 1.8s ease-out infinite; }
 .banner.on-air { box-shadow: 0 0 40px rgba(219, 39, 119, .7); }
+.banner.on-air small { max-width: min(320px, 34vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes on-air { from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 65%, transparent); } to { box-shadow: 0 0 0 9px transparent; } }
 
 .avatar { position: relative; flex: none; width: 160px; height: 160px; padding: 10px; border-radius: 50%; isolation: isolate; }
@@ -319,6 +314,7 @@ button.season:hover { border-color: var(--tone); }
   .banner { gap: 11px; padding: 11px 16px 11px 13px; }
   .banner b { font-size: .8rem; }
   .banner small { font-size: .69rem; letter-spacing: 0; }
+  .banner.on-air small { max-width: 130px; }
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 12px; margin-top: 28px; }
   .hero-text { display: contents; }
   h1 { align-self: end; }
