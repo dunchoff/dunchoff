@@ -49,7 +49,8 @@ begin
   end if;
 
   if p_reset_at is not null then
-    update public.quiz_settings set reset_at = greatest(reset_at, least(p_reset_at, now()));
+    -- Без where Supabase відхиляє зміни, надіслані через API.
+    update public.quiz_settings set reset_at = greatest(reset_at, least(p_reset_at, now())) where id = 'main';
     insert into public.quiz_resets (at) values (least(p_reset_at, now())) on conflict (at) do nothing;
   end if;
 
