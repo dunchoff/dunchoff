@@ -1,0 +1,850 @@
+{
+  "month": "2026-12",
+  "events": [
+    {
+      "id": 2,
+      "title": "VLADOVOROT",
+      "summary": "Інтерактивний івент з Колесом Фортуни та випадковими соло-челенджами.",
+      "description": "",
+      "image_url": "assets/images/events/thumbs/vladovorot.jpg",
+      "link_url": "pages/vladovorot/index.html",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-12-31T09:16:05.991443+00:00",
+      "updated_at": "2026-12-31T09:16:05.991443+00:00",
+      "status": ""
+    },
+    {
+      "id": 3,
+      "title": "VLADOVOROT CLASSIC",
+      "summary": "Класичний Hearthstone з Колесом Фортуни, випадковими челенджами та новими правилами кожної гри.",
+      "description": "",
+      "image_url": "assets/images/events/thumbs/vladovorot-classic.jpg",
+      "link_url": "pages/vladovorot-classic/index.html",
+      "sort_order": 30,
+      "is_active": true,
+      "created_at": "2026-12-31T09:16:05.991443+00:00",
+      "updated_at": "2026-12-31T09:16:05.991443+00:00",
+      "status": ""
+    },
+    {
+      "id": 4,
+      "title": "DunchLand",
+      "summary": "Настільна пригода для стрімів, де чат, удача й рішення змінюють події.",
+      "description": "",
+      "image_url": "assets/images/events/thumbs/dunchland.jpg",
+      "link_url": "pages/dunchland/index.html",
+      "sort_order": 40,
+      "is_active": true,
+      "created_at": "2026-12-31T09:16:05.991443+00:00",
+      "updated_at": "2026-12-31T09:16:05.991443+00:00",
+      "status": ""
+    },
+    {
+      "id": 5,
+      "title": "Традиційний марафон по Resident Evil",
+      "summary": "Повна подорож світом Resident Evil: фільми, анімація та основні ігри серії.",
+      "description": "",
+      "image_url": "assets/images/events/thumbs/resident-evil-marathon.jpg",
+      "link_url": "https://t.me/dunchoff_live/1143",
+      "sort_order": 50,
+      "is_active": true,
+      "created_at": "2026-12-31T09:16:05.991443+00:00",
+      "updated_at": "2026-12-31T09:16:05.991443+00:00",
+      "status": ""
+    },
+    {
+      "id": 6,
+      "title": "Двоє, не рахуючи dunchoff'a",
+      "summary": "Мініівент про Indiana Jones, UNCHARTED, загублені храми, артефакти, пастки й велику пригоду.",
+      "description": "",
+      "image_url": "assets/images/events/thumbs/dvoie-ne-rahuiuchy-dunchoffa.jpg",
+      "link_url": "#",
+      "sort_order": 60,
+      "is_active": true,
+      "created_at": "2026-12-31T09:16:05.991443+00:00",
+      "updated_at": "2026-12-31T09:16:05.991443+00:00",
+      "status": ""
+    }
+  ],
+  "profile": [
+    {
+      "id": "main",
+      "lead": "Стример і вчитель із Черкас.",
+      "about": "Мене звати Владислав, мені 30, закінчив фізмат. На стрімах буває Hearthstone, Fortnite, Dota 2, CS і сингл-ігри, а ще багато IRL. Граю у своє задоволення, і кожен глядач може знайти щось для себе.",
+      "links": {
+        "x": "https://x.com/dunchoff",
+        "tiktok": "https://www.tiktok.com/@dunchoff",
+        "twitch": "https://www.twitch.tv/dunchoff",
+        "discord": "https://discord.com/invite/kcfPedFGNf",
+        "youtube": "https://www.youtube.com/@dunchoff",
+        "telegram": "https://t.me/dunchoff_live",
+        "instagram": "https://www.instagram.com/dunchoff/"
+      },
+      "updated_at": "2026-12-31T09:46:41.172+00:00"
+    }
+  ],
+  "dunchland": [
+    {
+      "id": "current",
+      "state": {
+        "logs": [
+          {
+            "time": "2026-07-04T10:01:24.267Z",
+            "type": "system",
+            "message": "ДанчЛенд запущено."
+          },
+          {
+            "time": "2026-07-04T10:02:02.500Z",
+            "type": "auth",
+            "message": "Керування відкрито."
+          },
+          {
+            "time": "2026-07-04T10:02:10.267Z",
+            "type": "sector",
+            "message": "dunchoff отримав бонус 7 очок."
+          },
+          {
+            "time": "2026-07-04T10:02:10.267Z",
+            "type": "roll",
+            "message": "dunchoff: 2+2, поле #5 Серіальний вибух десятиліття."
+          },
+          {
+            "time": "2026-07-04T10:02:10.267Z",
+            "type": "card",
+            "message": "dunchoff отримав картку \"Стрибок сюжету\" (авто)."
+          },
+          {
+            "time": "2026-07-04T10:02:10.267Z",
+            "type": "turn",
+            "message": "Хід dunchoff завершено, чат ходить авто."
+          },
+          {
+            "time": "2026-07-04T10:02:13.862Z",
+            "type": "sector",
+            "message": "чат втратив 4 очок."
+          },
+          {
+            "time": "2026-07-04T10:02:13.862Z",
+            "type": "roll",
+            "message": "чат: 5+2, поле #8 Диванний ситком на вечір."
+          },
+          {
+            "time": "2026-07-04T10:02:13.862Z",
+            "type": "turn",
+            "message": "Хід чату завершено."
+          },
+          {
+            "time": "2026-07-04T10:02:17.965Z",
+            "type": "sector",
+            "message": "dunchoff втратив 4 очок."
+          },
+          {
+            "time": "2026-07-04T10:02:17.965Z",
+            "type": "roll",
+            "message": "dunchoff: 5+6, поле #16 Персонажі, яким віриш."
+          },
+          {
+            "time": "2026-07-04T10:02:17.965Z",
+            "type": "card",
+            "message": "dunchoff отримав картку \"Колекціонер\" (авто)."
+          },
+          {
+            "time": "2026-07-04T10:02:17.965Z",
+            "type": "turn",
+            "message": "Хід dunchoff завершено, чат ходить авто."
+          },
+          {
+            "time": "2026-07-04T10:02:21.413Z",
+            "type": "sector",
+            "message": "чат отримав бонус 8 очок."
+          },
+          {
+            "time": "2026-07-04T10:02:21.413Z",
+            "type": "roll",
+            "message": "чат: 4+2, поле #14 VIP-візит."
+          },
+          {
+            "time": "2026-07-04T10:02:21.413Z",
+            "type": "turn",
+            "message": "Хід чату завершено."
+          },
+          {
+            "time": "2026-07-04T10:04:14.876Z",
+            "type": "sector",
+            "message": "dunchoff отримав бонус 4 очок."
+          },
+          {
+            "time": "2026-07-04T10:04:14.876Z",
+            "type": "roll",
+            "message": "dunchoff: 2+1, поле #19 Усі під підозрою."
+          },
+          {
+            "time": "2026-07-04T10:04:14.876Z",
+            "type": "turn",
+            "message": "Хід dunchoff завершено, чат ходить авто."
+          },
+          {
+            "time": "2026-07-04T10:04:26.387Z",
+            "type": "sector",
+            "message": "чат отримав бонус 5 очок."
+          },
+          {
+            "time": "2026-07-04T10:04:26.387Z",
+            "type": "roll",
+            "message": "чат: 5+6, поле #25 Реакція голосніша за трейлер."
+          },
+          {
+            "time": "2026-07-04T10:04:26.387Z",
+            "type": "turn",
+            "message": "Хід чату завершено."
+          }
+        ],
+        "cards": {
+          "chat": [],
+          "dunchoff": [
+            {
+              "text": "Зроби 4 кроки вперед.",
+              "image": "./assets/cards/chalk-move-four.png",
+              "title": "Стрибок сюжету",
+              "effect": "move4"
+            },
+            {
+              "text": "Отримай +5 за кожну картку.",
+              "image": "./assets/cards/chalk-collector.png",
+              "title": "Колекціонер",
+              "effect": "scorePerCard"
+            }
+          ]
+        },
+        "players": {
+          "chat": {
+            "name": "чат",
+            "color": "#32ade6",
+            "score": 62,
+            "shield": false,
+            "lastRoll": [
+              5,
+              6
+            ],
+            "sectorId": 25,
+            "skipNextTurn": false
+          },
+          "dunchoff": {
+            "name": "dunchoff",
+            "color": "#e8142c",
+            "score": 62,
+            "shield": false,
+            "lastRoll": [
+              2,
+              1
+            ],
+            "sectorId": 19,
+            "skipNextTurn": false
+          }
+        },
+        "reviews": [],
+        "sectors": [
+          {
+            "id": 1,
+            "name": "Не зімкнути очей до 3 ночі",
+            "type": "movie",
+            "color": "#8d3142",
+            "action": "bonus",
+            "points": 18,
+            "tagline": "Фільми: Обери фільм у жанрі жахів: слешер, містика, психологічний горор або щось атмосферне.",
+            "examples": [
+              "The Conjuring",
+              "Hereditary",
+              "Scream",
+              "The Ring"
+            ],
+            "actionValue": 3,
+            "description": "Обери фільм у жанрі жахів: слешер, містика, психологічний горор або щось атмосферне."
+          },
+          {
+            "id": 2,
+            "name": "Ще одну серію і точно спати",
+            "type": "series",
+            "color": "#5b3448",
+            "action": "bonus",
+            "points": 18,
+            "tagline": "Серіали: Серіал або мінісеріал з тривогою, монстрами, містикою чи психологічним напруженням.",
+            "examples": [
+              "The Haunting of Hill House",
+              "Dark",
+              "From"
+            ],
+            "actionValue": 4,
+            "description": "Серіал або мінісеріал з тривогою, монстрами, містикою чи психологічним напруженням."
+          },
+          {
+            "id": 3,
+            "name": "Алгоритм сам привів",
+            "type": "youtube",
+            "color": "#e03131",
+            "action": "bonus",
+            "points": 14,
+            "tagline": "YouTube: Переглядове поле: відео-огляд, реакція, розбір або рекомендація.",
+            "examples": [],
+            "actionValue": 3,
+            "description": "Переглядове поле: відео-огляд, реакція, розбір або рекомендація."
+          },
+          {
+            "id": 4,
+            "name": "Десяті, які не відпускають",
+            "type": "movie",
+            "color": "#386fa4",
+            "action": "penalty",
+            "points": 18,
+            "tagline": "Фільми: Фільм, який вийшов у 2010-2019 роках.",
+            "examples": [
+              "Whiplash",
+              "Interstellar",
+              "Parasite"
+            ],
+            "actionValue": 4,
+            "description": "Фільм, який вийшов у 2010-2019 роках. Жанр будь-який."
+          },
+          {
+            "id": 5,
+            "name": "Серіальний вибух десятиліття",
+            "type": "series",
+            "color": "#576490",
+            "action": "bonus",
+            "points": 18,
+            "tagline": "Серіали: Серіал, який стартував або був популярний у 2010-х.",
+            "examples": [
+              "Breaking Bad",
+              "Game of Thrones",
+              "Stranger Things"
+            ],
+            "actionValue": 7,
+            "description": "Серіал, який стартував або був популярний у 2010-х."
+          },
+          {
+            "id": 6,
+            "name": "Свайпнув і залип",
+            "type": "tiktok",
+            "color": "#00d1c7",
+            "action": "bonus",
+            "points": 12,
+            "tagline": "TikTok: Короткий переглядовий контент: TikTok, Shorts або Reels.",
+            "examples": [],
+            "actionValue": 3,
+            "description": "Короткий переглядовий контент: TikTok, Shorts або Reels."
+          },
+          {
+            "id": 7,
+            "name": "Сміятись, поки не болить",
+            "type": "movie",
+            "color": "#d8902f",
+            "action": "drawCard",
+            "points": 16,
+            "tagline": "Фільми: Комедія, чорна комедія або легкий фільм для відпочинку.",
+            "examples": [
+              "The Nice Guys",
+              "Superbad",
+              "The Grand Budapest Hotel"
+            ],
+            "actionValue": 0,
+            "description": "Комедія, чорна комедія або легкий фільм для відпочинку."
+          },
+          {
+            "id": 8,
+            "name": "Диванний ситком на вечір",
+            "type": "series",
+            "color": "#7d6b3f",
+            "action": "penalty",
+            "points": 16,
+            "tagline": "Серіали: Ситком або комедійний серіал з короткими серіями.",
+            "examples": [
+              "The Office",
+              "Friends",
+              "Brooklyn Nine-Nine"
+            ],
+            "actionValue": 4,
+            "description": "Ситком або комедійний серіал з короткими серіями."
+          },
+          {
+            "id": 9,
+            "name": "Нульові на максимум",
+            "type": "movie",
+            "color": "#b74f37",
+            "action": "teleport",
+            "points": 17,
+            "tagline": "Фільми: Фільм, що вийшов у 2000-2009 роках.",
+            "examples": [
+              "The Dark Knight",
+              "Oldboy",
+              "Gladiator"
+            ],
+            "actionValue": 12,
+            "description": "Фільм, що вийшов у 2000-2009 роках."
+          },
+          {
+            "id": 10,
+            "name": "Заставка з дитинства",
+            "type": "series",
+            "color": "#4f6d7a",
+            "action": "bonus",
+            "points": 17,
+            "tagline": "Серіали: Серіал з епохи 2000-х або з вайбом того періоду.",
+            "examples": [
+              "Lost",
+              "House M.D.",
+              "Prison Break"
+            ],
+            "actionValue": 7,
+            "description": "Серіал з епохи 2000-х або з вайбом того періоду."
+          },
+          {
+            "id": 11,
+            "name": "Довге відео замість сну",
+            "type": "youtube",
+            "color": "#e03131",
+            "action": "drawCard",
+            "points": 15,
+            "tagline": "YouTube: Відео-документалка, розслідування, історія або великий пояснювальний ролик.",
+            "examples": [],
+            "actionValue": 0,
+            "description": "Відео-документалка, розслідування, історія або великий пояснювальний ролик."
+          },
+          {
+            "id": 12,
+            "name": "Темрява, неон і космос",
+            "type": "movie",
+            "color": "#4b83c4",
+            "action": "penalty",
+            "points": 19,
+            "tagline": "Фільми: Наукова фантастика, космос, кіберпанк, майбутнє або альтернативні технології.",
+            "examples": [
+              "Blade Runner 2049",
+              "Arrival",
+              "Dune"
+            ],
+            "actionValue": 4,
+            "description": "Наукова фантастика, космос, кіберпанк, майбутнє або альтернативні технології."
+          },
+          {
+            "id": 13,
+            "name": "Петля часу в голові",
+            "type": "series",
+            "color": "#456990",
+            "action": "teleport",
+            "points": 19,
+            "tagline": "Серіали: Серіал з фантастичною ідеєю, майбутнім, паралельними світами або технологіями.",
+            "examples": [
+              "Dark",
+              "Black Mirror",
+              "Severance"
+            ],
+            "actionValue": 7,
+            "description": "Серіал з фантастичною ідеєю, майбутнім, паралельними світами або технологіями."
+          },
+          {
+            "id": 14,
+            "name": "VIP-візит",
+            "type": "vip",
+            "color": "#3aaee8",
+            "action": "bonus",
+            "points": 24,
+            "tagline": "Персональне VIP-поле",
+            "examples": [],
+            "actionValue": 8,
+            "description": "Спеціальний сектор користувача bobr1tobandito. Контент і нагорода цього поля прив'язані до поважного учасника чату."
+          },
+          {
+            "id": 15,
+            "name": "Фільм, після якого тиша",
+            "type": "movie",
+            "color": "#7e4f6d",
+            "action": "bonus",
+            "points": 18,
+            "tagline": "Фільми: Сильна драматична історія, після якої є що обговорити.",
+            "examples": [
+              "The Father",
+              "Manchester by the Sea",
+              "Prisoners"
+            ],
+            "actionValue": 7,
+            "description": "Сильна драматична історія, після якої є що обговорити."
+          },
+          {
+            "id": 16,
+            "name": "Персонажі, яким віриш",
+            "type": "series",
+            "color": "#67597a",
+            "action": "penalty",
+            "points": 18,
+            "tagline": "Серіали: Драматичний серіал з персонажами, конфліктами і довгою емоційною дугою.",
+            "examples": [
+              "Better Call Saul",
+              "Succession",
+              "The Bear"
+            ],
+            "actionValue": 4,
+            "description": "Драматичний серіал з персонажами, конфліктами і довгою емоційною дугою."
+          },
+          {
+            "id": 17,
+            "name": "Монтаж, який все продав",
+            "type": "tiktok",
+            "color": "#00d1c7",
+            "action": "bonus",
+            "points": 12,
+            "tagline": "TikTok: Коротка нарізка сцен, рекомендація або монтаж з фільму/серіалу.",
+            "examples": [],
+            "actionValue": 3,
+            "description": "Коротка нарізка сцен, рекомендація або монтаж з фільму/серіалу."
+          },
+          {
+            "id": 18,
+            "name": "Напруга під шкірою",
+            "type": "movie",
+            "color": "#5d576b",
+            "action": "teleport",
+            "points": 19,
+            "tagline": "Фільми: Напружений фільм з інтригою, переслідуванням, детективом або психологічною грою.",
+            "examples": [
+              "Gone Girl",
+              "Zodiac",
+              "Nightcrawler"
+            ],
+            "actionValue": 21,
+            "description": "Напружений фільм з інтригою, переслідуванням, детективом або психологічною грою."
+          },
+          {
+            "id": 19,
+            "name": "Усі під підозрою",
+            "type": "series",
+            "color": "#3f5068",
+            "action": "bonus",
+            "points": 19,
+            "tagline": "Серіали: Серіал, де треба розгадувати справу, таємницю або поведінку персонажів.",
+            "examples": [
+              "True Detective",
+              "Mindhunter",
+              "Sherlock"
+            ],
+            "actionValue": 4,
+            "description": "Серіал, де треба розгадувати справу, таємницю або поведінку персонажів."
+          },
+          {
+            "id": 20,
+            "name": "VIP-виконавець",
+            "type": "vip",
+            "color": "#b18b4d",
+            "action": "bonus",
+            "points": 24,
+            "tagline": "Персональне VIP-поле",
+            "examples": [],
+            "actionValue": 8,
+            "description": "Спеціальний сектор користувача metall_another. Контент і нагорода цього поля прив'язані до поважного учасника чату."
+          },
+          {
+            "id": 21,
+            "name": "Касета з дев'яностих",
+            "type": "movie",
+            "color": "#b56b45",
+            "action": "drawCard",
+            "points": 17,
+            "tagline": "Фільми: Фільм, що вийшов у 1990-1999 роках.",
+            "examples": [
+              "Pulp Fiction",
+              "Fight Club",
+              "The Matrix"
+            ],
+            "actionValue": 0,
+            "description": "Фільм, що вийшов у 1990-1999 роках."
+          },
+          {
+            "id": 22,
+            "name": "Серіал зі старої полиці",
+            "type": "series",
+            "color": "#6d6a75",
+            "action": "drawCard",
+            "points": 16,
+            "tagline": "Серіали: Серіал або шоу з 90-х, культове чи просто впізнаване.",
+            "examples": [
+              "Friends",
+              "Twin Peaks",
+              "The X-Files"
+            ],
+            "actionValue": 0,
+            "description": "Серіал або шоу з 90-х, культове чи просто впізнаване."
+          },
+          {
+            "id": 23,
+            "name": "Мульт, який виріс разом з нами",
+            "type": "movie",
+            "color": "#d45d79",
+            "action": "bonus",
+            "points": 17,
+            "tagline": "Фільми: Анімаційний фільм, мультфільм або повнометражне аніме.",
+            "examples": [
+              "Spirited Away",
+              "Spider-Verse",
+              "Shrek"
+            ],
+            "actionValue": 3,
+            "description": "Анімаційний фільм, мультфільм або повнометражне аніме."
+          },
+          {
+            "id": 24,
+            "name": "Кадри, що ожили",
+            "type": "series",
+            "color": "#8f6dd8",
+            "action": "penalty",
+            "points": 17,
+            "tagline": "Серіали: Анімаційний серіал, доросла анімація або аніме-серіал.",
+            "examples": [
+              "Arcane",
+              "BoJack Horseman",
+              "Attack on Titan"
+            ],
+            "actionValue": 4,
+            "description": "Анімаційний серіал, доросла анімація або аніме-серіал."
+          },
+          {
+            "id": 25,
+            "name": "Реакція голосніша за трейлер",
+            "type": "youtube",
+            "color": "#e03131",
+            "action": "bonus",
+            "points": 13,
+            "tagline": "YouTube: Реакція, стрімовий фрагмент, коментар або обговорення переглянутого.",
+            "examples": [],
+            "actionValue": 5,
+            "description": "Реакція, стрімовий фрагмент, коментар або обговорення переглянутого."
+          },
+          {
+            "id": 26,
+            "name": "Культова фраза на всі часи",
+            "type": "movie",
+            "color": "#c9a64b",
+            "action": "teleport",
+            "points": 20,
+            "tagline": "Фільми: Культовий фільм, який часто цитують або радять.",
+            "examples": [
+              "The Big Lebowski",
+              "American Psycho",
+              "The Room"
+            ],
+            "actionValue": 20,
+            "description": "Культовий фільм, який часто цитують або радять."
+          },
+          {
+            "id": 27,
+            "name": "Фанбаза, що не пробачає",
+            "type": "series",
+            "color": "#7d5bd6",
+            "action": "teleport",
+            "points": 20,
+            "tagline": "Серіали: Культовий серіал, який має сильну фан-базу або мемний статус.",
+            "examples": [
+              "The Office",
+              "Breaking Bad",
+              "Rick and Morty"
+            ],
+            "actionValue": 30,
+            "description": "Культовий серіал, який має сильну фан-базу або мемний статус."
+          },
+          {
+            "id": 28,
+            "name": "VIP-стратег",
+            "type": "vip",
+            "color": "#5cad56",
+            "action": "bonus",
+            "points": 24,
+            "tagline": "Персональне VIP-поле",
+            "examples": [],
+            "actionValue": 8,
+            "description": "Спеціальний сектор користувача karvalin. Контент і нагорода цього поля прив'язані до поважного учасника чату."
+          },
+          {
+            "id": 29,
+            "name": "Плащ, маска і моральний вибір",
+            "type": "movie",
+            "color": "#3561a7",
+            "action": "bonus",
+            "points": 16,
+            "tagline": "Фільми: Супергеройський фільм, комікс-адаптація або історія про людей з надздібностями.",
+            "examples": [
+              "The Dark Knight",
+              "Logan",
+              "Spider-Man 2"
+            ],
+            "actionValue": 3,
+            "description": "Супергеройський фільм, комікс-адаптація або історія про людей з надздібностями."
+          },
+          {
+            "id": 30,
+            "name": "Антигерої в кадрі",
+            "type": "series",
+            "color": "#4b5f8f",
+            "action": "bonus",
+            "points": 16,
+            "tagline": "Серіали: Серіал про супергероїв, антигероїв або комікс-світ.",
+            "examples": [
+              "The Boys",
+              "Daredevil",
+              "Invincible"
+            ],
+            "actionValue": 7,
+            "description": "Серіал про супергероїв, антигероїв або комікс-світ."
+          },
+          {
+            "id": 31,
+            "name": "Тренд на п'ятнадцять секунд",
+            "type": "tiktok",
+            "color": "#00d1c7",
+            "action": "bonus",
+            "points": 12,
+            "tagline": "TikTok: Трендовий короткий ролик, звук, мем або формат.",
+            "examples": [],
+            "actionValue": 3,
+            "description": "Трендовий короткий ролик, звук, мем або формат."
+          },
+          {
+            "id": 32,
+            "name": "Магія на великому екрані",
+            "type": "movie",
+            "color": "#6c8f4f",
+            "action": "penalty",
+            "points": 18,
+            "tagline": "Фільми: Фентезі, магія, пригоди, міфи або казкова атмосфера.",
+            "examples": [
+              "The Lord of the Rings",
+              "Pan's Labyrinth",
+              "Harry Potter"
+            ],
+            "actionValue": 4,
+            "description": "Фентезі, магія, пригоди, міфи або казкова атмосфера."
+          },
+          {
+            "id": 33,
+            "name": "Світ, куди хочеться втекти",
+            "type": "series",
+            "color": "#63724e",
+            "action": "drawCard",
+            "points": 18,
+            "tagline": "Серіали: Фентезійний серіал, магічний світ або міфологія.",
+            "examples": [
+              "Game of Thrones",
+              "The Witcher",
+              "Shadow and Bone"
+            ],
+            "actionValue": 0,
+            "description": "Фентезійний серіал, магічний світ або міфологія."
+          },
+          {
+            "id": 34,
+            "name": "VIP-спостерігач",
+            "type": "vip",
+            "color": "#63724e",
+            "action": "bonus",
+            "points": 24,
+            "tagline": "Персональне VIP-поле",
+            "examples": [],
+            "actionValue": 8,
+            "description": "Спеціальний сектор користувача mironlewis. Контент і нагорода цього поля прив'язані до поважного учасника чату."
+          },
+          {
+            "id": 35,
+            "name": "Український кадр",
+            "type": "movie",
+            "color": "#2b8a6f",
+            "action": "drawCard",
+            "points": 20,
+            "tagline": "Фільми: Український фільм або стрічка, пов'язана з українською культурою.",
+            "examples": [
+              "Мої думки тихі",
+              "Памфір",
+              "Додому"
+            ],
+            "actionValue": 0,
+            "description": "Український фільм або стрічка, пов'язана з українською культурою."
+          },
+          {
+            "id": 36,
+            "name": "Свій серіальний вайб",
+            "type": "series",
+            "color": "#4c956c",
+            "action": "penalty",
+            "points": 19,
+            "tagline": "Серіали: Український серіал, шоу або локальний формат для обговорення.",
+            "examples": [
+              "Спіймати Кайдаша",
+              "Перші ластівки"
+            ],
+            "actionValue": 4,
+            "description": "Український серіал, шоу або локальний формат для обговорення."
+          },
+          {
+            "id": 37,
+            "name": "VIP-муза",
+            "type": "vip",
+            "color": "#d39d40",
+            "action": "bonus",
+            "points": 24,
+            "tagline": "Персональне VIP-поле",
+            "examples": [],
+            "actionValue": 8,
+            "description": "Спеціальний сектор користувача lana1739. Контент і нагорода цього поля прив'язані до поважного учасника чату."
+          },
+          {
+            "id": 38,
+            "name": "Прем'єра, про яку говорять",
+            "type": "movie",
+            "color": "#2bbf6a",
+            "action": "bonus",
+            "points": 21,
+            "tagline": "Фільми: Свіжий фільм останніх років або те, що зараз активно обговорюють.",
+            "examples": [
+              "новий реліз",
+              "прем'єра",
+              "festival hit"
+            ],
+            "actionValue": 3,
+            "description": "Свіжий фільм останніх років або те, що зараз активно обговорюють."
+          },
+          {
+            "id": 39,
+            "name": "Новий сезон, нові нерви",
+            "type": "series",
+            "color": "#3f8f72",
+            "action": "teleport",
+            "points": 20,
+            "tagline": "Серіали: Новий сезон, свіжа прем'єра або серіал, який зараз на слуху.",
+            "examples": [
+              "new season",
+              "limited series",
+              "прем'єра"
+            ],
+            "actionValue": 33,
+            "description": "Новий сезон, свіжа прем'єра або серіал, який зараз на слуху."
+          },
+          {
+            "id": 40,
+            "name": "VIP-ривок",
+            "type": "vip",
+            "color": "#c7373f",
+            "action": "bonus",
+            "points": 24,
+            "tagline": "Персональне VIP-поле",
+            "examples": [],
+            "actionValue": 8,
+            "description": "Спеціальний сектор користувача vrym_vrym_ferrari. Контент і нагорода цього поля прив'язані до поважного учасника чату."
+          }
+        ],
+        "turnNumber": 4,
+        "currentTurn": "dunchoff",
+        "selectedSectorId": 1,
+        "customWheelValues": []
+      },
+      "save_slots": [],
+      "updated_at": "2026-12-31T09:48:29.092+00:00"
+    }
+  ]
+}
