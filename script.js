@@ -1,9 +1,8 @@
-const LIST_PAGE = 7;
 const STATUS_LABELS = { live: 'Іде зараз', soon: 'Скоро', done: 'Завершено' };
 
 const view = {
-  events: { items: (window.EVENTS || []).map(prepareEvent), filter: '', query: '' },
-  list: { items: [], filter: '', query: '', limit: LIST_PAGE, notice: 'Завантажую список…' },
+  events: { items: (window.EVENTS || []).map(prepareEvent), filter: '', query: '', reversed: false },
+  list: { items: [], filter: '', query: '', reversed: false, notice: 'Завантажую список…' },
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -66,51 +65,70 @@ function renderChips(name, getValue, extra = []) {
   const values = [...new Set(state.items.map(getValue).filter(Boolean)), ...extra];
   if (!values.includes(state.filter)) state.filter = '';
 
-  box.replaceChildren(...['', ...values].map((value) => {
-    const chip = node('button', 'chip', value || 'Усі');
+  // Повторне натискання на фільтр скидає його.
+  box.replaceChildren(...values.map((value) => {
+    const chip = node('button', 'chip', value);
     chip.type = 'button';
     chip.setAttribute('aria-pressed', String(state.filter === value));
     chip.addEventListener('click', () => {
-      state.filter = value;
-      if (name === 'list') state.limit = LIST_PAGE;
-      box.querySelectorAll('.chip').forEach((item) => item.setAttribute('aria-pressed', String(item === chip)));
-      render[name]();
+      state.filter = state.filter === value ? '' : value;
+      box.querySelectorAll('.chip').forEach((item) => item.setAttribute('aria-pressed', String(item.textContent === state.filter)));
+      showList(name);
     });
     return chip;
   }));
 }
 
+const LISTS = { events: '#event-list', list: '#entry-list' };
+
+function fillList(name, cards, emptyText) {
+  const box = $(LISTS[name]);
+  box.replaceChildren(...(cards.length ? cards : [node('p', 'empty', emptyText)]));
+  updateFade(box);
+}
+
+// Плавне затемнення знизу потрібне лише там, де справді є що прокручувати.
+function updateFade(box) {
+  box.classList.remove('is-long');
+  box.classList.toggle('is-long', box.scrollHeight > box.clientHeight + 1);
+}
+
+function showList(name) {
+  $(LISTS[name]).scrollTop = 0;
+  render[name]();
+}
+
 const render = {
   events() {
-    const { items, filter, query } = view.events;
+    const { items, filter, query, reversed } = view.events;
     const visible = items.filter((item) => (!filter || getEventGroup(item) === filter) && matches(`${item.title} ${item.summary}`, query));
-    $('#event-list').replaceChildren(...(visible.length ? visible.map(createEventCard) : [node('p', 'empty', 'Такого івенту немає. Спробуй інший запит.')]));
+    if (reversed) visible.reverse();
+    fillList('events', visible.map(createEventCard), 'Такого івенту немає. Спробуй інший запит.');
   },
   list() {
-    const { items, filter, query, limit, notice } = view.list;
+    const { items, filter, query, reversed, notice } = view.list;
     const visible = items.filter((item) => (!filter || (filter === FAVORITES ? item.favorite : item.statusLabel === filter))
       && matches(`${item.title} ${item.genres.join(' ')}`, query));
-    $('#entry-list').replaceChildren(...(visible.length ? visible.slice(0, limit).map(createEntry) : [node('p', 'empty', items.length ? 'Нічого не знайдено. Спробуй інший запит.' : notice)]));
-    $('#list-more').hidden = visible.length <= limit;
+    // Заплановане завжди після того, що вже дивився.
+    if (reversed) visible.reverse().sort((a, b) => a.isPlanned - b.isPlanned);
+    fillList('list', visible.map(createEntry), items.length ? 'Нічого не знайдено. Спробуй інший запит.' : notice);
   },
 };
 
 function createEventCard(item) {
-  const card = node('article', 'event');
+  const card = node('article', 'card event');
   const cover = node('img', 'event-cover');
   cover.src = item.image;
   cover.alt = '';
   cover.loading = 'lazy';
 
-  const body = node('div', 'event-body');
+  const body = node('div', 'card-main');
   const heading = node('h3');
   const open = node('button', 'event-open', item.title);
   open.type = 'button';
   open.addEventListener('click', () => openDetails(item));
   heading.append(open);
-  if (item.status) body.append(node('span', `event-status ${item.status}`, STATUS_LABELS[item.status]));
-  body.append(heading, node('p', '', item.summary));
-
+  body.append(heading, node('p', 'event-summary', item.summary));
   if (item.link) {
     const link = node('a', 'event-link', item.kind.action);
     link.href = item.link;
@@ -121,7 +139,21 @@ function createEventCard(item) {
     body.append(node('span', 'event-soon', 'Посилання з’явиться згодом'));
   }
   card.append(cover, body);
+  if (item.status) card.append(node('span', `badge ${item.status}`, STATUS_LABELS[item.status]));
   return card;
+}
+
+// Біля аватара показуємо івент, який іде зараз або буде наступним.
+function renderNow() {
+  const { items } = view.events;
+  const event = items.find((item) => item.status === 'live') || items.find((item) => item.status === 'soon');
+  const now = $('#now');
+  now.hidden = !event;
+  if (!event) return;
+  now.className = `now ${event.status}`;
+  now.querySelector('small').textContent = STATUS_LABELS[event.status];
+  now.querySelector('span').textContent = event.title;
+  now.onclick = () => openDetails(event);
 }
 
 const FAVORITES = 'Улюблене';
@@ -152,7 +184,7 @@ function formatDate(value) {
 }
 
 function createEntry(item) {
-  const entry = node('article', 'entry');
+  const entry = node('article', 'card entry');
   const poster = node('div', 'entry-poster');
   if (item.poster) {
     const image = node('img');
@@ -163,7 +195,7 @@ function createEntry(item) {
     image.src = item.poster;
     poster.append(image);
   }
-  const main = node('div', 'entry-main');
+  const main = node('div', 'card-main');
   main.append(node('h3', '', item.title));
   if (item.genres.length) main.append(node('p', 'entry-genres', item.genres.join(', ')));
   const meta = node('p', 'entry-meta');
@@ -173,7 +205,7 @@ function createEntry(item) {
   main.append(meta);
   entry.append(poster, main);
   if (item.rating != null && item.rating !== '') {
-    entry.append(node('span', 'rating', typeof item.rating === 'number' ? `★ ${String(item.rating).replace('.', ',')}` : item.rating));
+    entry.append(node('span', 'badge rating', typeof item.rating === 'number' ? `★ ${String(item.rating).replace('.', ',')}` : item.rating));
   }
   return entry;
 }
@@ -200,8 +232,7 @@ document.querySelectorAll('[data-search]').forEach((input) => {
   input.addEventListener('input', () => {
     const name = input.dataset.search;
     view[name].query = input.value;
-    if (name === 'list') view.list.limit = LIST_PAGE;
-    render[name]();
+    showList(name);
   });
 });
 
@@ -219,10 +250,43 @@ async function loadList() {
   render.list();
 }
 
-$('#list-more').addEventListener('click', () => {
-  view.list.limit += LIST_PAGE;
-  render.list();
+document.querySelectorAll('[data-search-toggle]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const input = $(`[data-search="${button.dataset.searchToggle}"]`);
+    input.hidden = !input.hidden;
+    button.setAttribute('aria-expanded', String(!input.hidden));
+    if (!input.hidden) return input.focus();
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+  });
 });
+
+document.querySelectorAll('[data-sort]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const state = view[button.dataset.sort];
+    state.reversed = !state.reversed;
+    button.setAttribute('aria-pressed', String(state.reversed));
+    showList(button.dataset.sort);
+  });
+});
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('#theme').setAttribute('aria-label', theme === 'light' ? 'Увімкнути темну тему' : 'Увімкнути світлу тему');
+  $('meta[name="theme-color"]').content = theme === 'light' ? '#faf9fc' : '#09090b';
+}
+
+$('#theme').addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  applyTheme(theme);
+  try {
+    localStorage.setItem('dunchoff-theme', theme);
+  } catch {
+    // Без сховища тема діятиме до закриття сторінки.
+  }
+});
+
+window.addEventListener('resize', () => Object.values(LISTS).forEach((selector) => updateFade($(selector))));
 
 async function loadEvents() {
   try {
@@ -231,6 +295,7 @@ async function loadEvents() {
     view.events.items = events.map(prepareEvent);
     renderChips('events', getEventGroup);
     render.events();
+    renderNow();
   } catch (error) {
     console.warn('Івенти з бази недоступні, показано збережені на сайті', error);
   }
@@ -252,6 +317,7 @@ async function loadProfile() {
   }
 }
 
+applyTheme(document.documentElement.dataset.theme);
 renderChips('events', getEventGroup);
 render.events();
 render.list();
