@@ -162,13 +162,43 @@ as $$
   select coalesce(jsonb_agg(to_jsonb(leaders) order by month), '[]'::jsonb) from leaders;
 $$;
 
+-- Рейтинг для щоденної резервної копії: сума балів кожного гравця за кожен місяць.
+-- last_at зберігає, хто набрав бали раніше. Щоб відновити, досить додати ці рядки назад у quiz_wins.
+create or replace function public.quiz_backup()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with wins as (
+    select *, date_trunc('month', won_at at time zone 'Europe/Kiev') as month from public.quiz_wins
+  ), resets as (
+    select date_trunc('month', at at time zone 'Europe/Kiev') as month, max(at) as at
+    from public.quiz_resets group by 1
+  ), totals as (
+    select to_char(wins.month, 'YYYY-MM') as month, wins.login,
+      (array_agg(wins.name order by wins.won_at desc))[1] as name,
+      sum(wins.points) as points, max(wins.won_at) as last_at
+    from wins left join resets on resets.month = wins.month
+    where resets.at is null or wins.won_at > resets.at
+    group by wins.month, wins.login
+  )
+  select jsonb_build_object(
+    'scores', coalesce((select jsonb_agg(to_jsonb(totals) order by month, login) from totals), '[]'::jsonb),
+    'resets', coalesce((select jsonb_agg(at order by at) from public.quiz_resets), '[]'::jsonb)
+  );
+$$;
+
 revoke all on function public.quiz_sync(text, jsonb, timestamptz) from public;
 revoke all on function public.quiz_board(boolean, text) from public;
 revoke all on function public.quiz_months(integer) from public;
+revoke all on function public.quiz_backup() from public;
 revoke all on function public.quiz_month_board(integer, integer, text) from public;
 grant execute on function public.quiz_sync(text, jsonb, timestamptz) to anon, authenticated;
 grant execute on function public.quiz_board(boolean, text) to anon, authenticated;
 grant execute on function public.quiz_months(integer) to anon, authenticated;
+grant execute on function public.quiz_backup() to anon, authenticated;
 grant execute on function public.quiz_month_board(integer, integer, text) to anon, authenticated;
 
 commit;

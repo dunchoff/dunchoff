@@ -32,6 +32,8 @@ jobs:
           read_db 'site_events?select=*&order=id.asc' > events.json
           read_db 'site_profile?select=*' > profile.json
           read_db 'dunchland_state?select=*' > dunchland.json
+          read_db 'rpc/quiz_backup' > quiz.json
+          read_db 'giveaway_entries?select=*&order=year.desc,month.desc,login.asc' > giveaway.json
 
       - name: Save a copy to the backup branch
         env:
@@ -41,7 +43,8 @@ jobs:
           # без активності GitHub вимикає завдання за розкладом через 60 днів.
           jq -n --arg month "$(date -u +%Y-%m)" \
             --slurpfile events events.json --slurpfile profile profile.json --slurpfile dunchland dunchland.json \
-            '{month: $month, events: $events[0], profile: $profile[0], dunchland: $dunchland[0]}' > backup.json
+            --slurpfile quiz quiz.json --slurpfile giveaway giveaway.json \
+            '{month: $month, events: $events[0], profile: $profile[0], dunchland: $dunchland[0], quiz: $quiz[0], giveaway: $giveaway[0]}' > backup.json
 
           repo="repos/$GITHUB_REPOSITORY"
           if ! gh api "$repo/git/ref/heads/backup" > /dev/null 2>&1; then
