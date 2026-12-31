@@ -2,7 +2,15 @@
 const NICK_KEY = 'dunchoff-quiz-nick';
 const input = document.querySelector('#nick');
 let nick = readStored(NICK_KEY);
-let request = 0;
+const requests = { month: 0, all: 0 };
+
+// Рік і місяць за Києвом. Вкладки показують поточний рік.
+const today = (() => {
+  const parts = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'numeric', timeZone: TIME_ZONE }).formatToParts(new Date());
+  const get = (type) => Number(parts.find((part) => part.type === type).value);
+  return { year: get('year'), month: get('month') };
+})();
+let month = today.month;
 
 function createRow(player, me) {
   const row = node('li', '', '');
@@ -18,20 +26,31 @@ function describeMe({ me, players }) {
   return `Ніка ${nick} тут ще немає.`;
 }
 
-async function loadBoard(period, current) {
+const monthFormat = new Intl.DateTimeFormat('uk', { month: 'long', timeZone: 'UTC' });
+const monthName = (number) => monthFormat.format(new Date(Date.UTC(2000, number - 1, 1)));
+
+function getPath(period) {
+  const login = `p_login=${encodeURIComponent(nick)}`;
+  return period === 'all' ? `rpc/quiz_board?p_month=false&${login}` : `rpc/quiz_month_board?p_year=${today.year}&p_month=${month}&${login}`;
+}
+
+async function loadBoard(period) {
+  const current = ++requests[period];
   const panel = document.querySelector(`[data-board="${period}"]`);
   const mine = panel.querySelector('.quiz-me');
   const list = panel.querySelector('.quiz-list');
   const note = panel.querySelector('.quiz-note');
+  const isPast = period === 'month' && month < today.month;
   try {
-    const board = await DB.read(`rpc/quiz_board?p_month=${period === 'month'}&p_login=${encodeURIComponent(nick)}`);
-    if (current !== request) return;
+    const board = await DB.read(getPath(period));
+    if (current !== requests[period]) return;
     mine.textContent = describeMe(board);
     mine.classList.toggle('missing', !board.me);
     list.replaceChildren(...board.top.map((player) => createRow(player, board.me)));
-    note.textContent = board.top.length ? '' : 'Тут ще порожньо. Приходь на стрім і стань першим!';
+    if (board.top.length) note.textContent = '';
+    else note.textContent = isPast ? 'Цього місяця балів не було.' : 'Тут ще порожньо. Приходь на стрім і стань першим!';
   } catch (error) {
-    if (current !== request) return;
+    if (current !== requests[period]) return;
     console.warn('Топ вікторини недоступний', error);
     mine.textContent = '';
     list.replaceChildren();
@@ -39,20 +58,28 @@ async function loadBoard(period, current) {
   }
 }
 
-function load() {
-  request += 1;
-  loadBoard('month', request);
-  loadBoard('all', request);
+function showMonth(number) {
+  month = number;
+  document.querySelector('#month-title').textContent = `За ${monthName(month)} ${today.year}`;
+  document.querySelectorAll('.month').forEach((button, index) => button.setAttribute('aria-pressed', index + 1 === month));
+  loadBoard('month');
 }
 
 document.querySelector('.quiz-search').addEventListener('submit', (event) => {
   event.preventDefault();
   nick = input.value.trim().replace(/^@/, '');
   store(NICK_KEY, nick);
-  load();
+  loadBoard('month');
+  loadBoard('all');
 });
 
-const monthName = new Intl.DateTimeFormat('uk', { month: 'long', timeZone: TIME_ZONE }).format(new Date());
-document.querySelector('#month-title').textContent = `За ${monthName}`;
+document.querySelector('#months').append(...Array.from({ length: 12 }, (_, index) => {
+  const button = node('button', 'month', monthName(index + 1));
+  button.type = 'button';
+  button.disabled = index + 1 > today.month;
+  button.addEventListener('click', () => showMonth(index + 1));
+  return button;
+}));
 input.value = nick;
-load();
+showMonth(today.month);
+loadBoard('all');

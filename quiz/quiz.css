@@ -32,3 +32,11 @@
   .quiz-head .hero-lead, .quiz-head .hero-copy { margin-top: 12px; }
 }
 .quiz-draws { margin-top: 10px; }
+.months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.month { min-height: 38px; padding: 0 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--muted); font: 400 .8rem/1 var(--mono); cursor: pointer; transition: color .2s, border-color .2s; }
+.month:hover:enabled { border-color: var(--accent-text); color: var(--text); }
+.month[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.month:disabled { opacity: .4; cursor: default; }
+@media (max-width: 640px) {
+  .month { font-size: .74rem; letter-spacing: -.02em; }
+}

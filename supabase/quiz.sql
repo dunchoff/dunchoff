@@ -94,6 +94,44 @@ as $$
   );
 $$;
 
+-- Топ за вибраний місяць. Обнулення враховуються так само, як у quiz_months,
+-- і за однакових балів вище той, хто набрав їх раніше.
+create or replace function public.quiz_month_board(p_year integer, p_month integer, p_login text default '')
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with period as (
+    select make_timestamp(p_year, p_month, 1, 0, 0, 0) at time zone 'Europe/Kiev' as starts,
+      (make_timestamp(p_year, p_month, 1, 0, 0, 0) + interval '1 month') at time zone 'Europe/Kiev' as ends
+    where p_year between 2000 and 2100 and p_month between 1 and 12
+  ), players as (
+    select win.login, (array_agg(win.name order by win.won_at desc))[1] as name,
+      sum(win.points) as points, max(win.won_at) as reached
+    from period
+    join public.quiz_wins as win on win.won_at >= period.starts and win.won_at < period.ends
+    where win.won_at > coalesce(
+      (select max(at) from public.quiz_resets where at >= period.starts and at < period.ends), '-infinity')
+    group by win.login
+  ), ranked as (
+    select rank() over (order by points desc) as place, login, name, points, reached from players
+  )
+  select jsonb_build_object(
+    'players', (select count(*) from ranked),
+    'top', coalesce((
+      select jsonb_agg(to_jsonb(best) - 'reached' order by best.place, best.reached, best.login)
+      from (select * from ranked order by place, reached, login limit 20) as best
+    ), '[]'::jsonb),
+    'me', (
+      select to_jsonb(ranked) - 'reached' from ranked
+      where p_login <> '' and (login = lower(p_login) or lower(name) = lower(p_login))
+      order by (login = lower(p_login)) desc limit 1
+    )
+  );
+$$;
+
 -- Хто перший у кожному місяці року. Для сторінки розіграшів.
 -- За однакових балів перший той, хто набрав їх раніше.
 create or replace function public.quiz_months(p_year integer)
@@ -127,9 +165,11 @@ $$;
 revoke all on function public.quiz_sync(text, jsonb, timestamptz) from public;
 revoke all on function public.quiz_board(boolean, text) from public;
 revoke all on function public.quiz_months(integer) from public;
+revoke all on function public.quiz_month_board(integer, integer, text) from public;
 grant execute on function public.quiz_sync(text, jsonb, timestamptz) to anon, authenticated;
 grant execute on function public.quiz_board(boolean, text) to anon, authenticated;
 grant execute on function public.quiz_months(integer) to anon, authenticated;
+grant execute on function public.quiz_month_board(integer, integer, text) to anon, authenticated;
 
 commit;
 
