@@ -12,13 +12,13 @@ set sections = $json$[
     "color": "violet",
     "text": "",
     "games": [
-      { "title": "Hades", "anomaly": false },
-      { "title": "Hades II", "anomaly": false },
-      { "title": "Silver Pines", "anomaly": true },
-      { "title": "Absolum", "anomaly": false },
-      { "title": "Castlevania: Belmont's Curse", "anomaly": false },
-      { "title": "The Elder Scrolls IV: Oblivion Remastered", "anomaly": true },
-      { "title": "Dead Cells", "anomaly": false }
+      { "title": "Hades" },
+      { "title": "Hades II" },
+      { "title": "Silver Pines" },
+      { "title": "Absolum" },
+      { "title": "Castlevania: Belmont's Curse" },
+      { "title": "The Elder Scrolls IV: Oblivion Remastered" },
+      { "title": "Dead Cells" }
     ]
   }
 ]$json$::jsonb

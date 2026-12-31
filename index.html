@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Onest:wght@300;400;500;600;700&family=Unbounded:wght@800;900&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=steam-1" />
+  <link rel="stylesheet" href="styles.css?v=motion-3" />
 </head>
 <body>
   <div class="backdrop" aria-hidden="true"></div>
@@ -63,7 +63,6 @@
           <button class="tool sort" type="button" data-sort="events" aria-pressed="false" aria-label="Змінити порядок івентів" title="Змінити порядок івентів"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 4-4 4 4M7 4v16M21 16l-4 4-4-4M17 20V4"/></svg></button>
           <button class="tool" type="button" data-search-toggle="events" aria-expanded="false" aria-controls="events-search" aria-label="Пошук івенту"><svg class="icon-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
-        <div class="chips" data-chips="events" role="group" aria-label="Фільтр: Івенти"></div>
         <input class="search" id="events-search" type="search" placeholder="Пошук івенту…" aria-label="Пошук івенту" data-search="events" hidden />
         <div class="scroll" id="event-list" tabindex="0" role="region" aria-labelledby="events-title"></div>
       </section>
@@ -121,7 +120,7 @@
   </dialog>
 
   <script src="shared/db.js?v=3"></script>
-  <script src="data/events.js?v=6"></script>
-  <script src="script.js?v=steam-1"></script>
+  <script src="data/events.js?v=7"></script>
+  <script src="script.js?v=motion-3"></script>
 </body>
 </html>

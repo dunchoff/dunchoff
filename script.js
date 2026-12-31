@@ -1,7 +1,7 @@
 const STATUS_LABELS = { live: 'Іде зараз', soon: 'Скоро', done: 'Завершено' };
 
 const view = {
-  events: { items: (window.EVENTS || []).map(prepareEvent), filter: '', query: '', reversed: false },
+  events: { items: (window.EVENTS || []).map(prepareEvent), query: '', reversed: false },
   list: { items: [], filter: '', query: '', reversed: false, notice: 'Завантажую список…' },
 };
 
@@ -39,16 +39,10 @@ function getCover(value) {
   return url.replace(/^(?:\.?\/)?assets\/images\/events\/([\w-]+)\.png$/, 'assets/images/events/thumbs/$1.jpg');
 }
 
-// Якщо статуси задано, фільтруємо за ними, інакше за типом посилання.
-function getEventGroup(item) {
-  if (view.events.items.some((event) => event.status)) return STATUS_LABELS[item.status] || '';
-  return item.kind.label;
-}
-
 function getEventKind(link) {
-  if (!link) return { label: 'Скоро', action: '' };
-  if (new URL(link, location.href).pathname.includes('/pages/')) return { label: 'Грати на сайті', action: 'Відкрити гру' };
-  return { label: 'Анонси', action: 'Читати анонс' };
+  if (!link) return { action: '' };
+  if (new URL(link, location.href).pathname.includes('/pages/')) return { action: 'Відкрити гру' };
+  return { action: 'Читати анонс' };
 }
 
 // Пропускає лише звичайні адреси, щоб у посилання не потрапив javascript: тощо.
@@ -104,15 +98,29 @@ function updateFade(box) {
   box.classList.toggle('is-long', box.scrollHeight > box.clientHeight + 1);
 }
 
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Елементи з'являються один за одним. Далі дванадцятого їх однаково не видно.
+function reveal(elements) {
+  if (calmMotion.matches) return;
+  [...elements].slice(0, 12).forEach((element, index) => {
+    element.animate(
+      [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 380, delay: index * 40, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'backwards' },
+    );
+  });
+}
+
 function showList(name) {
   $(LISTS[name]).scrollTop = 0;
   render[name]();
+  reveal($(LISTS[name]).children);
 }
 
 const render = {
   events() {
-    const { items, filter, query, reversed } = view.events;
-    const visible = items.filter((item) => (!filter || getEventGroup(item) === filter) && matches(`${item.title} ${item.summary}`, query));
+    const { items, query, reversed } = view.events;
+    const visible = items.filter((item) => matches(`${item.title} ${item.summary}`, query));
     if (reversed) visible.reverse();
     fillList('events', visible.map(createEventCard), 'Такого івенту немає. Спробуй інший запит.');
   },
@@ -251,7 +259,7 @@ function showSection(item, section) {
   const games = details.querySelector('.games');
   games.hidden = !section?.games.length;
   games.replaceChildren(...(section?.games || []).map((game) => {
-    const row = node('li', game.anomaly ? 'is-anomaly' : '');
+    const row = node('li');
     const image = safeUrl(game.image);
     if (image) {
       const cover = node('img');
@@ -270,9 +278,13 @@ function showSection(item, section) {
       title.rel = 'noreferrer';
     }
     row.append(title);
-    if (game.anomaly) row.append(node('span', '', 'Аномальна'));
     return row;
   }));
+}
+
+function switchSection(item, section) {
+  showSection(item, section);
+  reveal(details.querySelectorAll('.details-text:not([hidden]), .games li'));
 }
 
 function openDetails(item, section = null) {
@@ -281,8 +293,8 @@ function openDetails(item, section = null) {
   const tabs = details.querySelector('.details-tabs');
   tabs.hidden = !item.sections.length;
   tabs.replaceChildren(
-    createSeasonButton({ title: 'Про івент', color: 'gray' }, () => showSection(item, null)),
-    ...item.sections.map((entry) => createSeasonButton(entry, () => showSection(item, entry))),
+    createSeasonButton({ title: 'Про івент', color: 'gray' }, () => switchSection(item, null)),
+    ...item.sections.map((entry) => createSeasonButton(entry, () => switchSection(item, entry))),
   );
   showSection(item, section);
   const link = details.querySelector('.details-link');
@@ -305,7 +317,9 @@ document.querySelectorAll('[data-search]').forEach((input) => {
   input.addEventListener('input', () => {
     const name = input.dataset.search;
     view[name].query = input.value;
-    showList(name);
+    // Під час набору тексту список оновлюється без анімації, щоб не миготів.
+    $(LISTS[name]).scrollTop = 0;
+    render[name]();
   });
 });
 
@@ -321,6 +335,7 @@ async function loadList() {
     view.list.notice = 'Список зараз недоступний. Зазирни трохи пізніше.';
   }
   render.list();
+  reveal($(LISTS.list).children);
 }
 
 document.querySelectorAll('[data-search-toggle]').forEach((button) => {
@@ -349,6 +364,16 @@ function applyTheme(theme) {
   $('meta[name="theme-color"]').content = theme === 'light' ? '#faf9fc' : '#09090b';
 }
 
+// Світло на картці йде за курсором.
+document.addEventListener('pointermove', (event) => {
+  if (event.pointerType !== 'mouse') return;
+  const card = event.target.closest?.('.card, .games li');
+  if (!card) return;
+  const box = card.getBoundingClientRect();
+  card.style.setProperty('--x', `${event.clientX - box.left}px`);
+  card.style.setProperty('--y', `${event.clientY - box.top}px`);
+}, { passive: true });
+
 $('#theme').addEventListener('click', () => {
   const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   applyTheme(theme);
@@ -366,7 +391,6 @@ async function loadEvents() {
     const events = await DB.read('site_events?is_active=eq.true&select=*&order=sort_order.asc,id.asc');
     if (!Array.isArray(events) || !events.length) return;
     view.events.items = events.map(prepareEvent);
-    renderChips('events', getEventGroup);
     render.events();
     renderNow();
   } catch (error) {
@@ -391,7 +415,6 @@ async function loadProfile() {
 }
 
 applyTheme(document.documentElement.dataset.theme);
-renderChips('events', getEventGroup);
 render.events();
 render.list();
 loadEvents();

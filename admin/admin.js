@@ -17,7 +17,6 @@ const PROFILE_DEFAULTS = {
 };
 
 const COLORS = { violet: 'Фіолетовий', blue: 'Синій', green: 'Зелений', gold: 'Золотий', orange: 'Помаранчевий', red: 'Червоний', pink: 'Рожевий', gray: 'Сірий' };
-const ANOMALY = /\s*\(аномальн[а-яіїє]*\)\s*$/i;
 
 let events = [];
 let editing = null;
@@ -184,12 +183,6 @@ function createGameRow(game) {
   const title = document.createElement('input');
   title.setAttribute('aria-label', 'Назва гри');
   title.maxLength = 160;
-  const anomaly = document.createElement('input');
-  anomaly.type = 'checkbox';
-  anomaly.checked = Boolean(game.anomaly);
-  const check = document.createElement('label');
-  check.className = 'check';
-  check.append(anomaly, 'Аномальна');
   const button = (label, name, action) => {
     const element = document.createElement('button');
     element.type = 'button';
@@ -205,10 +198,10 @@ function createGameRow(game) {
     image.hidden = !row.steam.image;
     if (row.steam.image) image.src = row.steam.image;
   };
-  row.getGame = () => ({ title: title.value.trim(), anomaly: anomaly.checked, ...row.steam });
+  row.getGame = () => ({ title: title.value.trim(), ...row.steam });
   row.setGame(game);
   row.append(
-    image, title, check,
+    image, title,
     button('↑', 'Гру вище', () => row.previousElementSibling?.before(row)),
     button('↓', 'Гру нижче', () => row.nextElementSibling?.after(row)),
     button('✕', 'Прибрати гру', () => row.remove()),
@@ -269,10 +262,9 @@ function createGameEditor(games) {
     work.finally(() => searches.delete(work));
   };
   const addGames = (text) => {
-    const jobs = text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
-      const query = line.replace(ANOMALY, '');
+    const jobs = text.split('\n').map((line) => line.trim()).filter(Boolean).map((query) => {
       const slug = query.match(/\/app\/\d+\/([^/?#]+)/)?.[1];
-      const row = createGameRow({ title: slug ? slug.replace(/_+/g, ' ').trim() : query, anomaly: ANOMALY.test(line) });
+      const row = createGameRow({ title: slug ? slug.replace(/_+/g, ' ').trim() : query });
       list.append(row);
       return [row, query];
     });

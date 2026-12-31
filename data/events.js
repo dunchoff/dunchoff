@@ -17,10 +17,10 @@ window.EVENT_SECTIONS = {
       games: [
         { title: 'Hades' },
         { title: 'Hades II' },
-        { title: 'Silver Pines', anomaly: true },
+        { title: 'Silver Pines' },
         { title: 'Absolum' },
         { title: "Castlevania: Belmont's Curse" },
-        { title: 'The Elder Scrolls IV: Oblivion Remastered', anomaly: true },
+        { title: 'The Elder Scrolls IV: Oblivion Remastered' },
         { title: 'Dead Cells' },
       ],
     },
