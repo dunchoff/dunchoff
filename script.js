@@ -19,7 +19,18 @@ function prepareEvent(event) {
     summary: event.summary || '',
     description: event.description || window.EVENT_DESCRIPTIONS?.[title] || event.summary || '',
     image: getCover(event.image_url),
+    sections: prepareSections(event.sections || window.EVENT_SECTIONS?.[title]),
   };
+}
+
+function prepareSections(sections) {
+  if (!Array.isArray(sections)) return [];
+  return sections.filter((section) => section?.title).map((section) => ({
+    title: section.title,
+    color: section.color || 'violet',
+    text: section.text || '',
+    games: Array.isArray(section.games) ? section.games.filter((game) => game?.title) : [],
+  }));
 }
 
 // Для старих важких обкладинок із папки сайту є зменшені копії.
@@ -129,18 +140,38 @@ function createEventCard(item) {
   open.addEventListener('click', () => openDetails(item));
   heading.append(open);
   body.append(heading, node('p', 'event-summary', item.summary));
+  const actions = node('div', 'event-actions');
+  const more = node('button', 'event-more', 'Детальніше');
+  more.type = 'button';
+  more.setAttribute('aria-label', `Детальніше: ${item.title}`);
+  more.addEventListener('click', () => openDetails(item));
+  actions.append(more);
   if (item.link) {
     const link = node('a', 'event-link', item.kind.action);
     link.href = item.link;
     link.target = '_blank';
     link.rel = 'noreferrer';
-    body.append(link);
+    actions.append(link);
   } else {
-    body.append(node('span', 'event-soon', 'Посилання з’явиться згодом'));
+    actions.append(node('span', 'event-soon', 'Посилання з’явиться згодом'));
+  }
+  body.append(actions);
+  if (item.sections.length) {
+    const seasons = node('div', 'seasons');
+    seasons.append(...item.sections.map((section) => createSeasonButton(section, () => openDetails(item, section))));
+    body.append(seasons);
   }
   card.append(cover, body);
   if (item.status) card.append(node('span', `badge ${item.status}`, STATUS_LABELS[item.status]));
   return card;
+}
+
+function createSeasonButton(section, onClick) {
+  const button = node('button', 'season', section.title);
+  button.type = 'button';
+  button.dataset.color = section.color;
+  button.addEventListener('click', onClick);
+  return button;
 }
 
 // Біля аватара показуємо івент, який іде зараз або буде наступним.
@@ -210,17 +241,59 @@ function createEntry(item) {
   return entry;
 }
 
-function openDetails(item) {
+// Показує у вікні або опис івенту, або вибраний сезон.
+function showSection(item, section) {
+  details.querySelectorAll('.details-tabs .season').forEach((button, index) => {
+    button.setAttribute('aria-pressed', String((item.sections[index - 1] || null) === section));
+  });
+  details.querySelector('.details-text').textContent = section ? section.text : item.description;
+  details.querySelector('.details-text').hidden = Boolean(section && !section.text);
+  const games = details.querySelector('.games');
+  games.hidden = !section?.games.length;
+  games.replaceChildren(...(section?.games || []).map((game) => {
+    const row = node('li', game.anomaly ? 'is-anomaly' : '');
+    const image = safeUrl(game.image);
+    if (image) {
+      const cover = node('img');
+      cover.src = image;
+      cover.alt = '';
+      cover.width = 120;
+      cover.height = 56;
+      cover.addEventListener('error', () => cover.remove());
+      row.append(cover);
+    }
+    const url = safeUrl(game.url);
+    const title = node(url ? 'a' : 'b', '', game.title);
+    if (url) {
+      title.href = url;
+      title.target = '_blank';
+      title.rel = 'noreferrer';
+    }
+    row.append(title);
+    if (game.anomaly) row.append(node('span', '', 'Аномальна'));
+    return row;
+  }));
+}
+
+function openDetails(item, section = null) {
   details.querySelector('.details-cover').src = item.image;
   $('#details-title').textContent = item.title;
-  details.querySelector('.details-text').textContent = item.description;
+  const tabs = details.querySelector('.details-tabs');
+  tabs.hidden = !item.sections.length;
+  tabs.replaceChildren(
+    createSeasonButton({ title: 'Про івент', color: 'gray' }, () => showSection(item, null)),
+    ...item.sections.map((entry) => createSeasonButton(entry, () => showSection(item, entry))),
+  );
+  showSection(item, section);
   const link = details.querySelector('.details-link');
   link.hidden = !item.link;
   link.textContent = item.kind.action;
   if (item.link) link.href = item.link;
   else link.removeAttribute('href');
   details.showModal();
+  // Сезон відкриваємо одразу на його вмісті, а не на обкладинці.
   details.scrollTop = 0;
+  if (section) $('#details-title').scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 
 details.querySelector('.details-close').addEventListener('click', () => details.close());

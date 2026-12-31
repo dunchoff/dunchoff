@@ -152,6 +152,40 @@ h1 { font: 900 clamp(2.1rem, 6vw, 3.8rem)/1.02 var(--display); letter-spacing: -
 .event-link { position: relative; z-index: 1; display: inline-block; color: var(--green); font-size: .86rem; font-weight: 500; }
 .event-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .event-soon { color: var(--gold); font-size: .86rem; }
+.event-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
+.event-more { position: relative; z-index: 1; min-height: 32px; padding: 0 13px; border: 1px solid var(--accent-line); border-radius: 9px; color: var(--accent-text); background: var(--accent-soft); font-size: .84rem; font-weight: 600; transition: border-color .2s; }
+.event-more:hover { border-color: var(--accent-text); }
+.seasons { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.season { --tone: #a78bfa; position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 32px; padding: 0 13px; border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); border-radius: 16px; color: var(--tone); background: color-mix(in srgb, var(--tone) 13%, transparent); font-size: .82rem; font-weight: 600; transition: border-color .2s, background .2s; }
+button.season:hover { border-color: var(--tone); }
+.season[aria-pressed="true"] { color: var(--bg); border-color: var(--tone); background: var(--tone); }
+.season[data-color="blue"] { --tone: #60a5fa; }
+.season[data-color="green"] { --tone: #34d399; }
+.season[data-color="gold"] { --tone: #fbbf24; }
+.season[data-color="orange"] { --tone: #fb923c; }
+.season[data-color="red"] { --tone: #f87171; }
+.season[data-color="pink"] { --tone: #f472b6; }
+.season[data-color="gray"] { --tone: #b4b4bd; }
+[data-theme="light"] .season { --tone: #6d28d9; }
+[data-theme="light"] .season[data-color="blue"] { --tone: #1d4ed8; }
+[data-theme="light"] .season[data-color="green"] { --tone: #047857; }
+[data-theme="light"] .season[data-color="gold"] { --tone: #854d0e; }
+[data-theme="light"] .season[data-color="orange"] { --tone: #b03a0a; }
+[data-theme="light"] .season[data-color="red"] { --tone: #b91c1c; }
+[data-theme="light"] .season[data-color="pink"] { --tone: #be185d; }
+[data-theme="light"] .season[data-color="gray"] { --tone: #57534e; }
+.details-tabs { margin-top: 14px; }
+.details-tabs .season { min-height: 38px; padding: 0 16px; border-radius: 19px; }
+#details-title { scroll-margin-top: 22px; }
+.games { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.games li { position: relative; display: flex; align-items: center; gap: 4px 14px; min-height: 46px; padding: 8px 14px 8px 8px; border: 1px solid var(--line); border-radius: 12px; }
+.games li > :first-child:not(img) { padding-left: 7px; }
+.games img { flex: none; width: 120px; height: 56px; border-radius: 7px; object-fit: cover; }
+.games a, .games b { flex: 1; min-width: 0; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.games a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.games li:has(a:hover) { border-color: var(--accent-text); }
+.games .is-anomaly { border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+.games span { color: var(--gold); font: 400 .75rem/1.4 var(--mono); }
 
 .entry { padding: 12px 14px 12px 12px; gap: 14px; }
 .entry-poster { flex: none; width: 44px; height: 64px; overflow: hidden; border-radius: 8px; background: var(--surface-2); }
@@ -181,7 +215,7 @@ h1 { font: 900 clamp(2.1rem, 6vw, 3.8rem)/1.02 var(--display); letter-spacing: -
 
 .details { width: min(640px, 100% - 32px); max-height: min(860px, 100dvh - 32px); padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 20px; color: var(--text); background: var(--surface); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .details::backdrop { background: rgba(0, 0, 0, .72); backdrop-filter: blur(4px); }
-.details-cover { display: block; width: 100%; height: auto; }
+.details-cover { display: block; width: 100%; height: auto; aspect-ratio: auto 3 / 2; }
 .details-body { padding: 24px 28px 30px; }
 .details h2 { font: 800 1.3rem/1.3 var(--display); letter-spacing: -.02em; }
 .details-text { margin-top: 12px; color: var(--muted); white-space: pre-line; }
@@ -195,6 +229,9 @@ h1 { font: 900 clamp(2.1rem, 6vw, 3.8rem)/1.02 var(--display); letter-spacing: -
   .now { max-width: 150px; }
 }
 @media (max-width: 640px) {
+  .games li { flex-wrap: wrap; }
+  .games img { width: 94px; height: 44px; }
+  .games span { flex-basis: 100%; padding-left: 8px; }
   .shell { padding: 22px 20px 8px; }
   .topbar { gap: 10px; }
   .banner { gap: 11px; padding: 11px 16px 11px 13px; }

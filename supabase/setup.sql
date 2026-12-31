@@ -33,6 +33,7 @@ create table if not exists public.site_events (
   updated_at timestamptz not null default now()
 );
 alter table public.site_events add column if not exists status text not null default '';
+alter table public.site_events add column if not exists sections jsonb not null default '[]'::jsonb;
 alter table public.site_events drop constraint if exists site_events_status_check;
 alter table public.site_events add constraint site_events_status_check
   check (status in ('', 'live', 'soon', 'done'));

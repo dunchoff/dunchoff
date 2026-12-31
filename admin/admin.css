@@ -42,3 +42,23 @@ textarea { resize: vertical; }
   .row > img { width: 84px; height: 60px; }
   .row-actions { grid-column: 1 / -1; }
 }
+.sections { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 18px; border: 1px solid var(--line); border-radius: 14px; }
+.sections legend { padding: 0 8px; font-weight: 600; }
+.section-list { display: grid; gap: 14px; }
+.section-list:empty { display: none; }
+.section-item { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.section-actions, .section-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.section-actions .season { margin-right: auto; }
+.section-actions .button { padding: 0 14px; }
+.game-editor, .game-rows { display: grid; gap: 10px; }
+.game-rows:empty, .game-editor .hint:empty { display: none; }
+.game-heading { font-weight: 500; }
+.game-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; }
+.game-row.is-loading { opacity: .55; }
+.game-row img { flex: none; width: 92px; height: 43px; border-radius: 6px; object-fit: cover; }
+.editor .game-row > input { flex: 1 1 calc(100% - 100px); width: auto; min-width: 0; min-height: 42px; }
+.game-row .check { min-height: 42px; margin-right: auto; font-weight: 400; }
+.game-row .button { min-width: 42px; min-height: 42px; padding: 0 10px; }
+.game-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.editor .game-add input { flex: 1 1 220px; width: auto; }
+.game-row img:not([hidden]) + input { flex-basis: calc(100% - 100px) !important; max-width: calc(100% - 100px); }

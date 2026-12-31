@@ -16,6 +16,9 @@ const PROFILE_DEFAULTS = {
   },
 };
 
+const COLORS = { violet: 'Фіолетовий', blue: 'Синій', green: 'Зелений', gold: 'Золотий', orange: 'Помаранчевий', red: 'Червоний', pink: 'Рожевий', gray: 'Сірий' };
+const ANOMALY = /\s*\(аномальн[а-яіїє]*\)\s*$/i;
+
 let events = [];
 let editing = null;
 let previewUrl = '';
@@ -165,6 +168,228 @@ function setPreview(url, isTemporary = false) {
   if (url) $('#cover-preview').src = url;
 }
 
+// Поле sections з'являється в базі після supabase/event_sections.sql.
+function hasSections() {
+  return !events.length || 'sections' in events[0];
+}
+
+// Пошуки в Steam, на які треба дочекатися перед збереженням.
+const searches = new Set();
+
+function createGameRow(game) {
+  const row = document.createElement('div');
+  row.className = 'game-row';
+  const image = document.createElement('img');
+  image.alt = '';
+  const title = document.createElement('input');
+  title.setAttribute('aria-label', 'Назва гри');
+  title.maxLength = 160;
+  const anomaly = document.createElement('input');
+  anomaly.type = 'checkbox';
+  anomaly.checked = Boolean(game.anomaly);
+  const check = document.createElement('label');
+  check.className = 'check';
+  check.append(anomaly, 'Аномальна');
+  const button = (label, name, action) => {
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.className = 'button';
+    element.textContent = label;
+    element.setAttribute('aria-label', name);
+    element.addEventListener('click', action);
+    return element;
+  };
+  row.setGame = (data) => {
+    row.steam = { image: data.image || '', url: data.url || '' };
+    title.value = data.title;
+    image.hidden = !row.steam.image;
+    if (row.steam.image) image.src = row.steam.image;
+  };
+  row.getGame = () => ({ title: title.value.trim(), anomaly: anomaly.checked, ...row.steam });
+  row.setGame(game);
+  row.append(
+    image, title, check,
+    button('↑', 'Гру вище', () => row.previousElementSibling?.before(row)),
+    button('↓', 'Гру нижче', () => row.nextElementSibling?.after(row)),
+    button('✕', 'Прибрати гру', () => row.remove()),
+  );
+  return row;
+}
+
+// Підставляє назву, картинку й посилання зі Steam. Повертає текст проблеми або порожній рядок.
+async function fillFromSteam(row, query) {
+  row.classList.add('is-loading');
+  try {
+    const { game } = await DB.callFunctionAsAdmin('steam-game', { query });
+    if (!game) return `У Steam не знайдено «${query}». Встав посилання на сторінку гри.`;
+    row.setGame(game);
+    return '';
+  } catch (error) {
+    console.error(error);
+    if (error.status === 401) return DB.describeError(error);
+    return error.status === 502 ? 'Steam зараз не відповідає. Спробуй трохи пізніше.' : 'Пошук у Steam недоступний. Перевір, чи додано функцію steam-game у Supabase.';
+  } finally {
+    row.classList.remove('is-loading');
+  }
+}
+
+function createGameEditor(games) {
+  const box = document.createElement('div');
+  box.className = 'game-editor';
+  const list = document.createElement('div');
+  list.className = 'game-rows';
+  list.append(...games.map(createGameRow));
+  const input = document.createElement('input');
+  input.placeholder = 'Назва гри або посилання Steam';
+  input.setAttribute('aria-label', 'Додати гру: назва або посилання Steam');
+  input.dataset.newGame = '';
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = 'button';
+  add.textContent = 'Додати гру';
+  const findAll = document.createElement('button');
+  findAll.type = 'button';
+  findAll.className = 'button';
+  findAll.textContent = 'Знайти картинки для решти';
+  const note = document.createElement('p');
+  note.className = 'hint';
+  note.setAttribute('role', 'status');
+  const update = () => { findAll.hidden = ![...list.children].some((row) => !row.steam.image); };
+
+  // По черзі, щоб Steam не обмежив запити.
+  const search = (jobs) => {
+    note.textContent = 'Шукаю в Steam…';
+    const work = (async () => {
+      const problems = [];
+      for (const [row, query] of jobs) problems.push(await fillFromSteam(row, query));
+      note.textContent = [...new Set(problems.filter(Boolean))].join(' ');
+      update();
+    })();
+    searches.add(work);
+    work.finally(() => searches.delete(work));
+  };
+  const addGames = (text) => {
+    const jobs = text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+      const query = line.replace(ANOMALY, '');
+      const slug = query.match(/\/app\/\d+\/([^/?#]+)/)?.[1];
+      const row = createGameRow({ title: slug ? slug.replace(/_+/g, ' ').trim() : query, anomaly: ANOMALY.test(line) });
+      list.append(row);
+      return [row, query];
+    });
+    input.value = '';
+    if (jobs.length) search(jobs);
+  };
+  add.addEventListener('click', () => addGames(input.value));
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    addGames(input.value);
+  });
+  // Можна вставити одразу весь список, кожна гра з нового рядка.
+  input.addEventListener('paste', (event) => {
+    const text = event.clipboardData.getData('text');
+    if (!text.trim().includes('\n')) return;
+    event.preventDefault();
+    addGames(text);
+  });
+  findAll.addEventListener('click', () => search([...list.children].filter((row) => !row.steam.image).map((row) => [row, row.getGame().title]).filter(([, title]) => title)));
+  new MutationObserver(update).observe(list, { childList: true });
+  update();
+
+  const controls = document.createElement('div');
+  controls.className = 'game-add';
+  controls.append(input, add, findAll);
+  const heading = document.createElement('p');
+  heading.className = 'game-heading';
+  heading.textContent = 'Ігри';
+  box.append(heading, list, controls, note);
+  box.getGames = () => [...list.children].map((row) => row.getGame()).filter((game) => game.title);
+  return box;
+}
+
+function addSection(section) {
+  const box = document.createElement('div');
+  box.className = 'section-item';
+  const field = (label, element) => {
+    const wrapper = document.createElement('label');
+    wrapper.append(label, element);
+    return wrapper;
+  };
+  const title = document.createElement('input');
+  title.maxLength = 40;
+  title.value = section.title || '';
+  title.dataset.field = 'title';
+  const color = document.createElement('select');
+  color.dataset.field = 'color';
+  color.append(...Object.entries(COLORS).map(([value, name]) => new Option(name, value)));
+  color.value = COLORS[section.color] ? section.color : 'violet';
+  const text = document.createElement('textarea');
+  text.rows = 2;
+  text.value = section.text || '';
+  text.dataset.field = 'text';
+  const games = createGameEditor(section.games || []);
+
+  // Так кнопка виглядатиме на сайті.
+  const sample = document.createElement('span');
+  sample.className = 'season';
+  const showSample = () => {
+    sample.textContent = title.value.trim() || 'Без назви';
+    sample.dataset.color = color.value;
+  };
+  title.addEventListener('input', showSample);
+  color.addEventListener('change', showSample);
+  showSample();
+
+  const actions = document.createElement('div');
+  actions.className = 'section-actions';
+  const add = (label, name, action, danger = false) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `button${danger ? ' danger' : ''}`;
+    button.textContent = label;
+    button.setAttribute('aria-label', name);
+    button.addEventListener('click', action);
+    actions.append(button);
+  };
+  actions.append(sample);
+  add('↑', 'Вище', () => box.previousElementSibling?.before(box));
+  add('↓', 'Нижче', () => box.nextElementSibling?.after(box));
+  add('Прибрати', 'Прибрати сезон', () => box.remove(), true);
+
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  grid.append(field('Назва кнопки', title), field('Колір', color));
+  box.append(actions, grid, field('Опис', text), games);
+  box.getGames = games.getGames;
+  $('#section-list').append(box);
+  return title;
+}
+
+function readSections() {
+  return [...$('#section-list').children].map((box) => {
+    const value = (name) => box.querySelector(`[data-field="${name}"]`).value.trim();
+    return {
+      title: value('title'),
+      color: value('color'),
+      text: value('text'),
+      games: box.getGames(),
+    };
+  });
+}
+
+document.querySelectorAll('[data-add-section]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const isSeason = button.dataset.addSection === 'season';
+    const count = readSections().filter((section) => /^сезон/i.test(section.title)).length;
+    const palette = Object.keys(COLORS).slice(0, 7);
+    const title = addSection(isSeason
+      ? { title: `Сезон ${count + 1}`, color: palette[count % palette.length] }
+      : { title: 'Спецівент', color: 'gold' });
+    title.focus();
+    title.select();
+  });
+});
+
 function openEditor(event = null) {
   editing = event;
   const form = $('#event-form');
@@ -177,6 +402,13 @@ function openEditor(event = null) {
   form.elements.status.value = event?.status || '';
   form.elements.link_url.value = event && event.link_url !== '#' ? event.link_url : '';
   form.elements.is_active.checked = event ? event.is_active : true;
+  const canEditSections = hasSections();
+  $('#section-list').replaceChildren();
+  $('.section-add').hidden = !canEditSections;
+  $('#sections-hint').textContent = canEditSections
+    ? 'Кожен стане кольоровою кнопкою на картці. Впиши назву гри або встав посилання Steam, і картинка додасться сама.'
+    : 'Щоб редагувати сезони, запусти supabase/event_sections.sql у Supabase.';
+  if (canEditSections) (event?.sections || []).forEach(addSection);
   setPreview(event?.image_url ? resolveImage(event.image_url) : '');
   $('#editor').showModal();
 }
@@ -209,6 +441,9 @@ $('#event-form').addEventListener('submit', async (submit) => {
   const link = field.link_url.value.trim();
   const problem = !field.title.value.trim() ? 'Додай назву.' : linkProblem(link);
   if (problem) return showError(problem);
+  if ([...form.querySelectorAll('[data-new-game]')].some((input) => input.value.trim())) return showError('Гру вписано, але не додано. Натисни «Додати гру» або очисти поле.');
+  if (hasSections() && readSections().some((section) => !section.title)) return showError('Додай назву кожному сезону або прибери зайвий.');
+
 
   await busy(form, async () => {
     try {
@@ -220,6 +455,8 @@ $('#event-form').addEventListener('submit', async (submit) => {
         link_url: link || '#',
         is_active: field.is_active.checked,
       };
+      await Promise.all(searches);
+      if (hasSections()) data.sections = readSections();
       if (field.cover.files[0]) data.image_url = await DB.uploadCover(await shrinkImage(field.cover.files[0]));
       if (editing) {
         await updateEvent(editing.id, data);

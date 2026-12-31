@@ -92,6 +92,11 @@ window.DB = (() => {
   return {
     read: (path) => send(`/rest/v1/${path}`),
     callFunction: (name) => send(`/functions/v1/${name}`),
+    callFunctionAsAdmin: (name, body) => authed(`/functions/v1/${name}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
     readAsAdmin: (path) => authed(`/rest/v1/${path}`),
     write,
     hasSession: () => Boolean(readSession()),
