@@ -5,8 +5,6 @@
 const STORAGE_KEY = "dunchland-web-state-v4";
 const LEGACY_STORAGE_KEYS = ["dunchland-web-state-v3"];
 const SAVE_SLOTS_KEY = "dunchland-web-save-slots-v1";
-const SUPABASE_URL = "https://ghrcqivsjcoggoqugkqd.supabase.co";
-const SUPABASE_KEY = "sb_publishable_AiKDSajkULgsPSod0etN5w_1kMcyeDE";
 const SUPABASE_STATE_TABLE = "dunchland_state";
 const SUPABASE_STATE_ID = "current";
 
@@ -49,10 +47,11 @@ function createSaveSlot(state, name) {
 }
 
 async function loadGameData() {
+  let loadFailed = false;
   try {
     const remote = await fetchSupabaseState();
+    isRemoteReady = true;
     if (remote) {
-      isRemoteReady = true;
       lastSavePayload = JSON.stringify({
         state: remote.state || null,
         saveSlots: Array.isArray(remote.save_slots) ? remote.save_slots : [],
@@ -64,16 +63,17 @@ async function loadGameData() {
     }
   } catch (error) {
     console.warn("Supabase load failed", error);
+    loadFailed = true;
   }
 
   const legacyState = loadLegacyState();
   const legacySaveSlots = loadLegacySaveSlots();
-  isRemoteReady = true;
-  return { state: legacyState, saveSlots: legacySaveSlots };
+  return { state: legacyState, saveSlots: legacySaveSlots, loadFailed };
 }
 
 function queueRemoteSave() {
-  if (!isRemoteReady || !store.state) return;
+  // Без завантаженого стану не зберігаємо, щоб не затерти гру в базі.
+  if (!isRemoteReady || !store.state || !store.isAuthorized) return;
   window.clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => {
     persistGameData().catch((error) => {
@@ -106,54 +106,14 @@ async function persistGameData() {
 }
 
 async function fetchSupabaseState() {
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_STATE_TABLE}?id=eq.${encodeURIComponent(SUPABASE_STATE_ID)}&select=state,save_slots`, {
-    headers: getSupabaseHeaders(),
-  });
-  if (!response.ok) throw await createSupabaseError("load", response);
-
-  const rows = await response.json();
+  const rows = await DB.read(`${SUPABASE_STATE_TABLE}?id=eq.${SUPABASE_STATE_ID}&select=state,save_slots`);
   return Array.isArray(rows) && rows.length ? rows[0] : null;
 }
 
-async function upsertSupabaseState(payload) {
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_STATE_TABLE}`, {
-    method: "POST",
-    headers: {
-      ...getSupabaseHeaders(),
-      "Content-Type": "application/json",
-      Prefer: "resolution=merge-duplicates",
-    },
-    body: JSON.stringify(payload),
-  });
-  if (!response.ok) throw await createSupabaseError("save", response);
-}
-
-function getSupabaseHeaders() {
-  return {
-    apikey: SUPABASE_KEY,
-    Authorization: `Bearer ${SUPABASE_KEY}`,
-  };
-}
-
-async function createSupabaseError(action, response) {
-  let body = "";
-  try {
-    body = await response.text();
-  } catch {
-    body = "";
-  }
-  const error = new Error(`Supabase ${action} ${response.status}`);
-  error.status = response.status;
-  error.body = body;
-  return error;
+function upsertSupabaseState(payload) {
+  return DB.write("POST", SUPABASE_STATE_TABLE, payload, "resolution=merge-duplicates,return=minimal");
 }
 
 function getSaveErrorMessage(error) {
-  if (error?.status === 404 && String(error.body || "").includes("dunchland_state")) {
-    return "Supabase: спочатку створи таблицю dunchland_state через SQL Editor.";
-  }
-  if (error?.status === 401 || error?.status === 403) {
-    return "Supabase: немає доступу до збереження. Перевір ключ або RLS policies.";
-  }
-  return "Не вдалося зберегти стан у Supabase.";
+  return `Прогрес не збережено. ${DB.describeError(error)}`;
 }

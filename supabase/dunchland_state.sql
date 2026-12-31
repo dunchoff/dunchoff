@@ -14,17 +14,4 @@ for select
 to anon
 using (id = 'current');
 
-drop policy if exists "Public can write DunchLand state" on public.dunchland_state;
-create policy "Public can write DunchLand state"
-on public.dunchland_state
-for insert
-to anon
-with check (id = 'current');
-
-drop policy if exists "Public can update DunchLand state" on public.dunchland_state;
-create policy "Public can update DunchLand state"
-on public.dunchland_state
-for update
-to anon
-using (id = 'current')
-with check (id = 'current');
+-- Право запису має лише адмін, див. setup.sql.

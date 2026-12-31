@@ -6,13 +6,11 @@ const store = {
   state: null,
   saveSlots: [],
   wheelAngles: { card: 0, custom: 0 },
-  isAuthorized: sessionStorage.getItem("dunchland-auth") === "true",
+  isAuthorized: false,
   landingPlayer: null,
   isRolling: false,
 };
 
-const AUTH_LOGIN = "dunchoff";
-const AUTH_PASSWORD = "dunchland123";
 const MAX_CARDS = 3;
 
 const sectorActions = [

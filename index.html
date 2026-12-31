@@ -3,180 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Сайт Дунчоффа</title>
-  <link rel="icon" type="image/png" href="assets/images/logo-transparent.png" />
-  <link rel="stylesheet" href="styles.css?v=played-games-button-1" />
+  <title>Dunchoff | стріми та івенти</title>
+  <meta name="description" content="Dunchoff: стріми, інтерактивні івенти, челенджі та список переглянутих фільмів і серіалів." />
+  <meta name="theme-color" content="#0c0909" />
+  <link rel="icon" type="image/png" href="assets/images/logo-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rubik:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="styles.css?v=redesign-3" />
 </head>
 <body>
-  <main class="site-shell">
-    <header class="topbar">
-      <a class="brand-logo" href="https://www.twitch.tv/dunchoff" target="_blank" rel="noreferrer" aria-label="Dunchoff Twitch">
-        <img src="assets/images/logo-transparent.png" alt="" />
-      </a>
-      <nav class="top-nav" aria-label="Навігація">
-        <a href="#about">Про мене</a>
-        <a href="#events">Події</a>
-      </nav>
-      <nav class="top-actions" aria-label="Основні посилання">
-        <a class="top-twitch-button" href="https://www.twitch.tv/dunchoff" target="_blank" rel="noreferrer" aria-label="Twitch">
-          <img src="assets/icons/social/twitch-negative.png" alt="" />
+  <div class="shell" id="top">
+    <header class="hero">
+      <div class="hero-text">
+        <img class="hero-mark" src="assets/images/logo-mark.png" alt="" width="56" height="56" />
+        <h1>dunchoff</h1>
+        <p class="hero-lead">Стример і вчитель із Черкас.</p>
+        <p class="hero-copy">Мене звати Владислав, мені 30, закінчив фізмат. На стрімах буває Hearthstone, Fortnite, Dota 2, CS і сингл-ігри, а ще багато IRL. Граю у своє задоволення, і кожен глядач може знайти щось для себе.</p>
+        <a class="watch" data-link="twitch" href="https://www.twitch.tv/dunchoff" target="_blank" rel="noreferrer">
+          <img src="assets/icons/social/twitch-negative.png" alt="" width="22" height="22" />
+          Дивитись на Twitch
         </a>
-      </nav>
-      <nav class="top-socials" aria-label="Соціальні мережі">
-        <a href="https://www.tiktok.com/@dunchoff" target="_blank" rel="noreferrer" aria-label="TikTok"><img src="assets/icons/social/tiktok.png" alt="" /></a>
-        <a href="https://www.instagram.com/dunchoff/" target="_blank" rel="noreferrer" aria-label="Instagram"><img src="assets/icons/social/instagram.png" alt="" /></a>
-        <a href="https://www.youtube.com/@dunchoff" target="_blank" rel="noreferrer" aria-label="YouTube"><img src="assets/icons/social/youtube.png" alt="" /></a>
-        <a href="https://t.me/dunchoff_live" target="_blank" rel="noreferrer" aria-label="Telegram"><img src="assets/icons/social/telegram.png" alt="" /></a>
-        <a href="https://discord.com/invite/kcfPedFGNf" target="_blank" rel="noreferrer" aria-label="Discord"><img src="assets/icons/social/discord.png" alt="" /></a>
-        <a href="https://x.com/dunchoff" target="_blank" rel="noreferrer" aria-label="X"><img src="assets/icons/social/x.png" alt="" /></a>
-      </nav>
+      </div>
+      <div class="portrait">
+        <div class="portrait-ring"></div>
+        <div class="portrait-clip"><img src="assets/images/hero-portrait.png" alt="Dunchoff у формі поліції Раккун-Сіті" width="600" height="680" /></div>
+      </div>
     </header>
 
-    <section class="hero" id="about">
-      <div class="glow glow-one"></div>
-      <div class="glow glow-two"></div>
-      <section class="visual-stage" aria-label="Dunchoff hero visual">
-        <img class="hero-logo-bg" src="assets/images/logo-transparent.png" alt="" aria-hidden="true" />
-        <img class="hero-person" src="assets/images/hero.png" alt="Dunchoff" />
+    <nav class="socials" aria-label="Соціальні мережі">
+      <a data-link="telegram" href="https://t.me/dunchoff_live" target="_blank" rel="noreferrer"><img src="assets/icons/social/telegram.png" alt="" />Telegram</a>
+      <a data-link="discord" href="https://discord.com/invite/kcfPedFGNf" target="_blank" rel="noreferrer"><img src="assets/icons/social/discord.png" alt="" />Discord</a>
+      <a data-link="youtube" href="https://www.youtube.com/@dunchoff" target="_blank" rel="noreferrer"><img src="assets/icons/social/youtube.png" alt="" />YouTube</a>
+      <a data-link="tiktok" href="https://www.tiktok.com/@dunchoff" target="_blank" rel="noreferrer"><img src="assets/icons/social/tiktok.png" alt="" />TikTok</a>
+      <a data-link="instagram" href="https://www.instagram.com/dunchoff/" target="_blank" rel="noreferrer"><img src="assets/icons/social/instagram.png" alt="" />Instagram</a>
+      <a data-link="x" href="https://x.com/dunchoff" target="_blank" rel="noreferrer"><img src="assets/icons/social/x.png" alt="" />X</a>
+    </nav>
+
+    <main class="columns">
+      <section class="panel" id="events" aria-labelledby="events-title">
+        <div class="panel-head">
+          <h2 id="events-title">Івенти</h2>
+          <input class="search" type="search" placeholder="Пошук" aria-label="Знайти івент" data-search="events" />
+        </div>
+        <div class="chips" data-chips="events" role="group" aria-label="Фільтр івентів"></div>
+        <div class="event-list" id="event-list"></div>
       </section>
-      <div class="hero-content">
-        <h1><span>Dunchoff</span></h1>
-        <p class="hero-copy">Мене звати Владислав, мені 30. Проживаю в Черкасах. Закінчив фізмат, працюю вчителем в школі. На стрімах Ви можете зустріти такі ігри: Hearthstone, Fortnite, Dota2, CS:GO та різні single-ігри. Також на стрімі є багато IRL контенту, все для Вашого задоволення<br><br>Граю в своє задоволення. Впевнений, кожен глядач може знайти для себе щось цікаве.</p>
-        <div class="hero-actions">
-          <a class="primary-button" href="https://docs.google.com/spreadsheets/d/1SoRbiHNCZE-vEYS1S6FRXIZBpCx49elOZs5bVSABj1M/edit?usp=sharing" target="_blank" rel="noreferrer">
-            <img src="assets/icons/external-link.svg" alt="" />
-            <span>Список пройдених ігор</span>
-          </a>
+
+      <section class="panel" id="list" aria-labelledby="list-title">
+        <div class="panel-head">
+          <h2 id="list-title">Фільми та серіали</h2>
+          <input class="search" type="search" placeholder="Пошук" aria-label="Знайти фільм" data-search="list" />
         </div>
-      </div>
-    </section>
-
-    <section class="events-section" id="events">
-      <div class="section-head">
-        <h2>Події</h2>
-      </div>
-      <div class="event-slider">
-        <button class="slider-arrow slider-arrow-left" type="button" data-slide="prev" aria-label="Попередні івенти">
-          <img src="assets/icons/chevron-left.svg" alt="" />
-        </button>
-        <div class="event-grid">
-          <article class="event-card" data-event="Традиційний марафон по Resident Evil" data-link="https://t.me/dunchoff_live/1143">
-            <img src="assets/images/events/resident-evil-marathon.png" alt="Традиційний марафон по Resident Evil" />
-            <div class="event-content">
-              <h3>Традиційний марафон по Resident Evil</h3>
-              <p>Повна подорож світом Resident Evil: фільми, анімація та основні ігри серії.</p>
-              <div class="event-card-actions">
-                <button class="event-menu-button" type="button" data-open-details aria-label="Деталі Resident Evil">...</button>
-                <a class="event-link-button" href="https://t.me/dunchoff_live/1143" target="_blank" rel="noreferrer" aria-label="Перейти до Resident Evil">
-                  <img src="assets/icons/external-link.svg" alt="" />
-                </a>
-              </div>
-            </div>
-          </article>
-          <article class="event-card" data-event="#ДунІЛДО" data-link="https://t.me/dunchoff_live/1188">
-            <img src="assets/images/events/dunildo.png" alt="Дунчоффська Інтерактивна Ліга Досягнень та Отваги" />
-            <div class="event-content">
-              <h3>#ДунІЛДО</h3>
-              <p>Серія інтерактивних викликів з бінго, картками, правилами та участю глядачів.</p>
-              <div class="event-card-actions">
-                <button class="event-menu-button" type="button" data-open-details aria-label="Деталі ДунІЛДО">...</button>
-                <a class="event-link-button" href="https://t.me/dunchoff_live/1188" target="_blank" rel="noreferrer" aria-label="Перейти до ДунІЛДО">
-                  <img src="assets/icons/external-link.svg" alt="" />
-                </a>
-              </div>
-            </div>
-          </article>
-          <article class="event-card" data-event="VLADOVOROT" data-link="pages/vladovorot/index.html">
-            <img src="assets/images/events/vladovorot.png" alt="VLADOVOROT" />
-            <div class="event-content">
-              <h3>VLADOVOROT</h3>
-              <p>Інтерактивний івент з Колесом Фортуни та випадковими соло-челенджами.</p>
-              <div class="event-card-actions">
-                <button class="event-menu-button" type="button" data-open-details aria-label="Деталі VLADOVOROT">...</button>
-                <a class="event-link-button" href="pages/vladovorot/index.html" target="_blank" rel="noreferrer" aria-label="Перейти до VLADOVOROT">
-                  <img src="assets/icons/external-link.svg" alt="" />
-                </a>
-              </div>
-            </div>
-          </article>
-          <article class="event-card" data-event="VLADOVOROT CLASSIC" data-link="pages/vladovorot-classic/index.html">
-            <img src="assets/images/events/vladovorot-classic.png" alt="VLADOVOROT CLASSIC" />
-            <div class="event-content">
-              <h3>VLADOVOROT CLASSIC</h3>
-              <p>Класичний Hearthstone з Колесом Фортуни, випадковими челенджами та новими правилами кожної гри.</p>
-              <div class="event-card-actions">
-                <button class="event-menu-button" type="button" data-open-details aria-label="Деталі VLADOVOROT CLASSIC">...</button>
-                <a class="event-link-button" href="pages/vladovorot-classic/index.html" target="_blank" rel="noreferrer" aria-label="Перейти до VLADOVOROT CLASSIC">
-                  <img src="assets/icons/external-link.svg" alt="" />
-                </a>
-              </div>
-            </div>
-          </article>
-          <article class="event-card" data-event="DunchLand" data-link="pages/dunchland/index.html">
-            <img src="assets/images/events/dunchland.png" alt="DunchLand" />
-            <div class="event-content">
-              <h3>DunchLand</h3>
-              <p>Настільна пригода для стрімів, де чат, удача й рішення змінюють події.</p>
-              <div class="event-card-actions">
-                <button class="event-menu-button" type="button" data-open-details aria-label="Деталі DunchLand">...</button>
-                <a class="event-link-button" href="pages/dunchland/index.html" target="_blank" rel="noreferrer" aria-label="Перейти до DunchLand">
-                  <img src="assets/icons/external-link.svg" alt="" />
-                </a>
-              </div>
-            </div>
-          </article>
-          <article class="event-card" data-event="Двоє, не рахуючи dunchoff'a" data-link="#">
-            <img src="assets/images/events/dvoie-ne-rahuiuchy-dunchoffa.png" alt="Двоє, не рахуючи dunchoff'a" />
-            <div class="event-content">
-              <h3>Двоє, не рахуючи dunchoff'a</h3>
-              <p>Мініівент про Indiana Jones, UNCHARTED, загублені храми, артефакти, пастки й велику пригоду.</p>
-              <div class="event-card-actions">
-                <button class="event-menu-button" type="button" data-open-details aria-label="Деталі Двоє, не рахуючи dunchoff'a">...</button>
-                <a class="event-link-button" href="#" aria-label="Посилання на Двоє, не рахуючи dunchoff'a буде додано пізніше">
-                  <img src="assets/icons/external-link.svg" alt="" />
-                </a>
-              </div>
-            </div>
-          </article>
-        </div>
-        <button class="slider-arrow slider-arrow-right" type="button" data-slide="next" aria-label="Наступні івенти">
-          <img src="assets/icons/chevron-right.svg" alt="" />
-        </button>
-      </div>
-    </section>
-
-    <footer class="site-footer">
-      <p>Тут збираються стріми, івенти, челенджі й дивні ідеї, які стали грою.</p>
-      <nav class="footer-socials" aria-label="Соціальні мережі">
-        <a href="https://www.tiktok.com/@dunchoff" target="_blank" rel="noreferrer" aria-label="TikTok"><img src="assets/icons/social/tiktok.png" alt="" /></a>
-        <a href="https://www.instagram.com/dunchoff/" target="_blank" rel="noreferrer" aria-label="Instagram"><img src="assets/icons/social/instagram.png" alt="" /></a>
-        <a href="https://www.youtube.com/@dunchoff" target="_blank" rel="noreferrer" aria-label="YouTube"><img src="assets/icons/social/youtube.png" alt="" /></a>
-        <a href="https://t.me/dunchoff_live" target="_blank" rel="noreferrer" aria-label="Telegram"><img src="assets/icons/social/telegram.png" alt="" /></a>
-        <a href="https://discord.com/invite/kcfPedFGNf" target="_blank" rel="noreferrer" aria-label="Discord"><img src="assets/icons/social/discord.png" alt="" /></a>
-        <a href="https://x.com/dunchoff" target="_blank" rel="noreferrer" aria-label="X"><img src="assets/icons/social/x.png" alt="" /></a>
-      </nav>
-      <small>© 2026 Dunchoff</small>
-    </footer>
-
-  </main>
-
-  <div class="modal" id="details-modal" aria-hidden="true">
-    <div class="modal-backdrop" data-close-details></div>
-    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <img class="modal-event-image" src="assets/images/events/resident-evil-marathon.png" alt="" />
-      <button class="modal-close" type="button" data-close-details aria-label="Закрити">
-        <img src="assets/icons/close.svg" alt="" />
-      </button>
-      <div class="modal-body">
-        <h2 id="modal-title">Event</h2>
-      <div class="modal-empty">Тут буде повний опис події, дата, правила та посилання.</div>
-      </div>
-      <a class="modal-go-link" href="https://www.twitch.tv/dunchoff" target="_blank" rel="noreferrer">
-        <img src="assets/icons/external-link.svg" alt="" />
-      </a>
-    </section>
+        <div class="chips" data-chips="list" role="group" aria-label="Фільтр списку"></div>
+        <div class="entry-list" id="entry-list"></div>
+        <button class="more" id="list-more" type="button" hidden>Показати ще</button>
+        <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1SoRbiHNCZE-vEYS1S6FRXIZBpCx49elOZs5bVSABj1M/edit?usp=sharing" target="_blank" rel="noreferrer">Список пройдених ігор у Google Таблицях</a>
+      </section>
+    </main>
   </div>
 
-  <script src="script.js"></script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="footer-name">dunchoff</span>
+      <p>Тут збираються стріми, івенти, челенджі й дивні ідеї, які стали грою.</p>
+      <a href="#top">Нагору</a>
+      <small>© 2026 Dunchoff</small>
+    </div>
+  </footer>
+
+  <dialog class="details" id="details" aria-labelledby="details-title">
+    <button class="details-close" type="button" aria-label="Закрити"><img src="assets/icons/close.svg" alt="" /></button>
+    <img class="details-cover" alt="" />
+    <div class="details-body">
+      <h2 id="details-title"></h2>
+      <p class="details-text"></p>
+      <a class="watch details-link" target="_blank" rel="noreferrer"></a>
+    </div>
+  </dialog>
+
+  <script src="shared/db.js?v=2"></script>
+  <script src="data/events.js?v=1"></script>
+  <script src="script.js?v=redesign-4"></script>
 </body>
 </html>

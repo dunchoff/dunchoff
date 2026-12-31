@@ -1,169 +1,260 @@
-const modal = document.querySelector('#details-modal');
-const modalTitle = document.querySelector('#modal-title');
-const modalText = document.querySelector('.modal-empty');
-const modalImage = document.querySelector('.modal-event-image');
-const modalLink = document.querySelector('.modal-go-link');
-const eventGrid = document.querySelector('.event-grid');
+const LIST_PAGE = 7;
+const STATUS_LABELS = { live: 'Іде зараз', soon: 'Скоро', done: 'Завершено' };
 
-const SUPABASE_URL = 'https://ghrcqivsjcoggoqugkqd.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_AiKDSajkULgsPSod0etN5w_1kMcyeDE';
-const EVENTS_TABLE = 'site_events';
-
-const eventDescriptions = {
-  "Двоє, не рахуючи dunchoff'a": "«Двоє, не рахуючи dunchoff'a» — тематичний мініівент, присвячений двом культовим пригодницьким серіям:\n\nIndiana Jones and the Great Circle\nUNCHARTED™: Legacy of Thieves Collection\n\nПопереду — загублені храми, стародавні артефакти, небезпечні пастки, погоні, перестрілки, головоломки та багато моментів, коли один неправильний крок може перевернути всю експедицію.\n\nГотуйся до великої пригоди. Скарби самі себе не знайдуть.",
-  'Традиційний марафон по Resident Evil': 'Поринаємо в історію однієї з найвідоміших серій у жанрі survival horror! Разом пройдемо повний шлях франшизи: переглянемо всі фільми та анімаційні стрічки, а також зіграємо в основні ігри серії — від класичних частин до сучасних ремейків і найновіших релізів. На нас чекають Раккун-Сіті, віруси, біозброя, знайомі герої та багато напружених моментів. Це буде довга подорож світом Resident Evil — від самого початку й до фіналу.',
-  'VLADOVOROT': 'Інтерактивний стрімерський івент, у якому кожна гра перетворюється на нове випробування. Перед початком кожної катки активується Колесо Фортуни, яке визначає випадкові челенджі. Вони можуть змінювати стиль гри, обмежувати можливості стрімера або створювати кумедні ситуації для глядачів.\n\nОсобливість івенту полягає в тому, що всі випробування виконуються в соло-форматі. Стрімер самостійно контролює виконання правил і приймає рішення у спірних ситуаціях, без участі організаторів чи модераторів.',
-  'VLADOVOROT CLASSIC': 'VLADOVOROT CLASSIC — інтерактивний стрімерський івент для класичного режиму Hearthstone, де кожна гра проходить за новими правилами. Перед початком кожної партії активується Колесо Фортуни, яке визначає випадкові челенджі. Вони змінюють стиль гри, обмежують окремі механіки, впливають на прийняття рішень або додають розважальні завдання для стрімера.\n\nОсобливість VLADOVOROT CLASSIC — поєднання класичного Hearthstone з непередбачуваними правилами. Кожен матч стає унікальним випробуванням, де перемога залежить не лише від колоди, а й від уміння адаптуватися до нових умов. Усі челенджі виконуються в соло-форматі, а стрімер самостійно контролює дотримання правил і приймає рішення у спірних ситуаціях.',
-  'DunchLand': 'DunchLand — це авторський інтерактивний проєкт для стрімів, який поєднує настільну гру, випадкові події та активну участь глядачів. Кожен стрім перетворюється на нову пригоду, де рішення, удача та взаємодія з чатом впливають на розвиток подій. Учасники проходять через різноманітні випробування, отримують бонуси й штрафи, відкривають нові механіки та створюють унікальну історію разом зі стрімером. DunchLand — це місце, де кожен стрім стає грою.',
-  '#ДунІЛДО': 'ДунІЛДО (Дунчоффська Інтерактивна Ліга Досягнень та Отваги) — це серія інтерактивних стрім-івентів, де кожна гра перетворюється на унікальний виклик. Бінго, картки, випадкові події, додаткові правила та активна участь глядачів роблять кожне проходження непередбачуваним і незабутнім.',
+const view = {
+  events: { items: (window.EVENTS || []).map(prepareEvent), filter: '', query: '' },
+  list: { items: [], filter: '', query: '', limit: LIST_PAGE, notice: 'Завантажую список…' },
 };
 
-document.querySelectorAll('[data-open-details]').forEach((button) => {
-  button.addEventListener('click', () => {
-    const card = button.closest('.event-card');
-    modalTitle.textContent = card.dataset.event;
-    modalText.textContent = eventDescriptions[card.dataset.event] || 'Повний опис події буде додано пізніше.';
-    const cardImage = card.querySelector('img');
-    if (cardImage && modalImage) {
-      modalImage.src = cardImage.src;
-      modalImage.alt = card.dataset.event;
-    }
-    if (modalLink) {
-      modalLink.href = card.dataset.link || '#';
-    }
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
-  });
-});
+const $ = (selector) => document.querySelector(selector);
+const details = $('#details');
 
-document.querySelectorAll('[data-close-details]').forEach((button) => {
-  button.addEventListener('click', () => {
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-  });
-});
-
-window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-  }
-});
-
-document.querySelectorAll('[data-slide]').forEach((button) => {
-  button.addEventListener('click', () => {
-    if (!eventGrid) return;
-
-    const firstCard = eventGrid.querySelector('.event-card');
-    const gap = Number.parseFloat(getComputedStyle(eventGrid).columnGap) || 0;
-    const step = firstCard ? firstCard.getBoundingClientRect().width + gap : eventGrid.clientWidth / 3.5;
-    const direction = button.dataset.slide === 'next' ? 1 : -1;
-
-    eventGrid.scrollBy({
-      left: step * direction,
-      behavior: 'smooth',
-    });
-  });
-});
-
-loadSupabaseEvents();
-
-async function loadSupabaseEvents() {
-  if (!eventGrid) return;
-
-  try {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/${EVENTS_TABLE}?is_active=eq.true&select=title,summary,description,image_url,link_url,sort_order&order=sort_order.asc`, {
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-      },
-    });
-
-    if (!response.ok) return;
-
-    const events = await response.json();
-    if (!Array.isArray(events) || events.length === 0) return;
-
-    eventGrid.innerHTML = prepareEvents(events).map(renderEventCard).join('');
-    bindDynamicEventDetails();
-  } catch (error) {
-    console.warn('Supabase events load failed', error);
-  }
-}
-
-function prepareEvents(events) {
-  const normalizedEvents = events.map((event) => ({
-    ...event,
-    title: event.title?.trim().toUpperCase() === 'VLADOVOROT' ? 'VLADOVOROT' : event.title,
-  }));
-
-  const eventOrder = {
-    '#ДунІЛДО': 1,
-    VLADOVOROT: 2,
-    'VLADOVOROT CLASSIC': 3,
-    DunchLand: 4,
-    "Двоє, не рахуючи dunchoff'a": 5,
+function prepareEvent(event) {
+  const title = event.title || 'Івент';
+  const link = safeUrl(event.link_url);
+  return {
+    title,
+    link,
+    kind: getEventKind(link),
+    status: STATUS_LABELS[event.status] ? event.status : '',
+    summary: event.summary || '',
+    description: event.description || window.EVENT_DESCRIPTIONS?.[title] || event.summary || '',
+    image: getCover(event.image_url),
   };
-
-  normalizedEvents.sort((firstEvent, secondEvent) =>
-    (eventOrder[firstEvent.title] ?? 0) - (eventOrder[secondEvent.title] ?? 0),
-  );
-
-  return normalizedEvents;
 }
 
-function bindDynamicEventDetails() {
-  document.querySelectorAll('[data-open-details]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const card = button.closest('.event-card');
-      modalTitle.textContent = card.dataset.event;
-      modalText.textContent = card.dataset.description || eventDescriptions[card.dataset.event] || 'Event details will be added later.';
+// Для старих важких обкладинок із папки сайту є зменшені копії.
+function getCover(value) {
+  const url = safeUrl(value) || 'assets/images/events/thumbs/dunchland.jpg';
+  return url.replace(/^(?:\.?\/)?assets\/images\/events\/([\w-]+)\.png$/, 'assets/images/events/thumbs/$1.jpg');
+}
 
-      const cardImage = card.querySelector('img');
-      if (cardImage && modalImage) {
-        modalImage.src = cardImage.src;
-        modalImage.alt = card.dataset.event;
-      }
-      if (modalLink) {
-        modalLink.href = card.dataset.link || '#';
-      }
+// Якщо статуси задано, фільтруємо за ними, інакше за типом посилання.
+function getEventGroup(item) {
+  if (view.events.items.some((event) => event.status)) return STATUS_LABELS[item.status] || '';
+  return item.kind.label;
+}
 
-      modal.classList.add('is-open');
-      modal.setAttribute('aria-hidden', 'false');
+function getEventKind(link) {
+  if (!link) return { label: 'Скоро', action: '' };
+  if (new URL(link, location.href).pathname.includes('/pages/')) return { label: 'Грати на сайті', action: 'Відкрити гру' };
+  return { label: 'Анонси', action: 'Читати анонс' };
+}
+
+// Пропускає лише звичайні адреси, щоб у посилання не потрапив javascript: тощо.
+function safeUrl(value) {
+  const url = String(value || '').trim();
+  if (!url || url === '#') return '';
+  if (/^https?:\/\//i.test(url)) return url;
+  return /^[a-z][a-z\d+.-]*:|^\/\//i.test(url) ? '' : url;
+}
+
+function matches(text, query) {
+  return text.toLowerCase().includes(query.trim().toLowerCase());
+}
+
+function node(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function renderChips(name, getValue, extra = []) {
+  const box = $(`[data-chips="${name}"]`);
+  const state = view[name];
+  const values = [...new Set(state.items.map(getValue).filter(Boolean)), ...extra];
+  if (!values.includes(state.filter)) state.filter = '';
+
+  box.replaceChildren(...['', ...values].map((value) => {
+    const chip = node('button', 'chip', value || 'Усі');
+    chip.type = 'button';
+    chip.setAttribute('aria-pressed', String(state.filter === value));
+    chip.addEventListener('click', () => {
+      state.filter = value;
+      if (name === 'list') state.limit = LIST_PAGE;
+      box.querySelectorAll('.chip').forEach((item) => item.setAttribute('aria-pressed', String(item === chip)));
+      render[name]();
     });
+    return chip;
+  }));
+}
+
+const render = {
+  events() {
+    const { items, filter, query } = view.events;
+    const visible = items.filter((item) => (!filter || getEventGroup(item) === filter) && matches(`${item.title} ${item.summary}`, query));
+    $('#event-list').replaceChildren(...(visible.length ? visible.map(createEventCard) : [node('p', 'empty', 'Такого івенту немає. Спробуй інший запит.')]));
+  },
+  list() {
+    const { items, filter, query, limit, notice } = view.list;
+    const visible = items.filter((item) => (!filter || (filter === FAVORITES ? item.favorite : item.statusLabel === filter))
+      && matches(`${item.title} ${item.genres.join(' ')}`, query));
+    $('#entry-list').replaceChildren(...(visible.length ? visible.slice(0, limit).map(createEntry) : [node('p', 'empty', items.length ? 'Нічого не знайдено. Спробуй інший запит.' : notice)]));
+    $('#list-more').hidden = visible.length <= limit;
+  },
+};
+
+function createEventCard(item) {
+  const card = node('article', 'event');
+  const cover = node('img', 'event-cover');
+  cover.src = item.image;
+  cover.alt = '';
+  cover.loading = 'lazy';
+
+  const body = node('div', 'event-body');
+  const heading = node('h3');
+  const open = node('button', 'event-open', item.title);
+  open.type = 'button';
+  open.addEventListener('click', () => openDetails(item));
+  heading.append(open);
+  if (item.status) body.append(node('span', `event-status ${item.status}`, STATUS_LABELS[item.status]));
+  body.append(heading, node('p', '', item.summary));
+
+  if (item.link) {
+    const link = node('a', 'event-link', item.kind.action);
+    link.href = item.link;
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+    body.append(link);
+  } else {
+    body.append(node('span', 'event-soon', 'Посилання з’явиться згодом'));
+  }
+  card.append(cover, body);
+  return card;
+}
+
+const FAVORITES = 'Улюблене';
+const LIST_STATUSES = {
+  watched: { label: 'Переглянуто', tone: 'done' },
+  watching: { label: 'Дивлюся', tone: 'active' },
+  'on hold': { label: 'На паузі', tone: '' },
+  drop: { label: 'Кинуто', tone: 'dropped' },
+  dropped: { label: 'Кинуто', tone: 'dropped' },
+  'not started': { label: 'У планах', tone: '', isPlanned: true },
+};
+
+function prepareEntry(item) {
+  const status = LIST_STATUSES[item.status?.trim().toLowerCase()];
+  return {
+    ...item,
+    genres: item.genres || [],
+    poster: safeUrl(item.poster),
+    statusLabel: status?.label || item.status || '',
+    tone: status?.tone || '',
+    isPlanned: Boolean(status?.isPlanned),
+  };
+}
+
+function formatDate(value) {
+  const [year, month, day] = value.split('-');
+  return `${day}.${month}.${year}`;
+}
+
+function createEntry(item) {
+  const entry = node('article', 'entry');
+  const poster = node('div', 'entry-poster');
+  if (item.poster) {
+    const image = node('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.referrerPolicy = 'no-referrer';
+    image.addEventListener('error', () => image.remove());
+    image.src = item.poster;
+    poster.append(image);
+  }
+  const main = node('div', 'entry-main');
+  main.append(node('h3', '', item.title));
+  if (item.genres.length) main.append(node('p', 'entry-genres', item.genres.join(', ')));
+  const meta = node('p', 'entry-meta');
+  if (item.statusLabel) meta.append(node('span', `status ${item.tone}`, item.statusLabel));
+  if (item.date) meta.append(node('span', '', formatDate(item.date)));
+  if (item.favorite) meta.append(node('span', 'favorite', `♥ ${FAVORITES}`));
+  main.append(meta);
+  entry.append(poster, main);
+  if (item.rating != null && item.rating !== '') {
+    entry.append(node('span', 'rating', typeof item.rating === 'number' ? `★ ${String(item.rating).replace('.', ',')}` : item.rating));
+  }
+  return entry;
+}
+
+function openDetails(item) {
+  details.querySelector('.details-cover').src = item.image;
+  $('#details-title').textContent = item.title;
+  details.querySelector('.details-text').textContent = item.description;
+  const link = details.querySelector('.details-link');
+  link.hidden = !item.link;
+  link.textContent = item.kind.action;
+  if (item.link) link.href = item.link;
+  else link.removeAttribute('href');
+  details.showModal();
+  details.scrollTop = 0;
+}
+
+details.querySelector('.details-close').addEventListener('click', () => details.close());
+details.addEventListener('click', (event) => {
+  if (event.target === details) details.close();
+});
+
+document.querySelectorAll('[data-search]').forEach((input) => {
+  input.addEventListener('input', () => {
+    const name = input.dataset.search;
+    view[name].query = input.value;
+    if (name === 'list') view.list.limit = LIST_PAGE;
+    render[name]();
   });
+});
+
+async function loadList() {
+  try {
+    const { items } = await DB.callFunction('site-list');
+    // Заплановане йде після того, що вже дивився.
+    view.list.items = items.map(prepareEntry).sort((a, b) => a.isPlanned - b.isPlanned);
+    view.list.notice = 'Тут ще порожньо.';
+    renderChips('list', (item) => item.statusLabel, view.list.items.some((item) => item.favorite) ? [FAVORITES] : []);
+  } catch (error) {
+    console.warn('Список із Notion недоступний', error);
+    view.list.notice = 'Список зараз недоступний. Зазирни трохи пізніше.';
+  }
+  render.list();
 }
 
-function renderEventCard(event) {
-  const title = event.title || 'Event';
-  const summary = event.summary || '';
-  const description = event.description || summary;
-  const imageUrl = event.image_url || 'assets/images/events/dunchland.png';
-  const linkUrl = event.link_url || '#';
+$('#list-more').addEventListener('click', () => {
+  view.list.limit += LIST_PAGE;
+  render.list();
+});
 
-  return `
-    <article class="event-card" data-event="${escapeHtml(title)}" data-description="${escapeHtml(description)}" data-link="${escapeHtml(linkUrl)}">
-      <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" />
-      <div class="event-content">
-        <h3>${escapeHtml(title)}</h3>
-        <p>${escapeHtml(summary)}</p>
-        <div class="event-card-actions">
-          <button class="event-menu-button" type="button" data-open-details aria-label="Details ${escapeHtml(title)}">...</button>
-          <a class="event-link-button" href="${escapeHtml(linkUrl)}" target="_blank" rel="noreferrer" aria-label="Open ${escapeHtml(title)}">
-            <img src="assets/icons/external-link.svg" alt="" />
-          </a>
-        </div>
-      </div>
-    </article>
-  `;
+async function loadEvents() {
+  try {
+    const events = await DB.read('site_events?is_active=eq.true&select=*&order=sort_order.asc,id.asc');
+    if (!Array.isArray(events) || !events.length) return;
+    view.events.items = events.map(prepareEvent);
+    renderChips('events', getEventGroup);
+    render.events();
+  } catch (error) {
+    console.warn('Івенти з бази недоступні, показано збережені на сайті', error);
+  }
 }
 
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (char) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-  }[char]));
+async function loadProfile() {
+  try {
+    const [profile] = await DB.read('site_profile?id=eq.main&select=lead,about,links');
+    if (!profile) return;
+    $('.hero-lead').textContent = profile.lead;
+    $('.hero-copy').textContent = profile.about;
+    document.querySelectorAll('[data-link]').forEach((link) => {
+      const url = safeUrl(profile.links?.[link.dataset.link]);
+      link.hidden = !url;
+      if (url) link.href = url;
+    });
+  } catch (error) {
+    console.warn('Профіль із бази недоступний, показано збережений на сайті', error);
+  }
 }
+
+renderChips('events', getEventGroup);
+render.events();
+render.list();
+loadEvents();
+loadProfile();
+loadList();

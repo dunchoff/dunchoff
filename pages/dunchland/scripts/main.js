@@ -65,23 +65,51 @@ function requireAuth() {
   return false;
 }
 
-function login() {
+async function login() {
   const loginValue = el.loginInput?.value.trim() || "";
   const passwordValue = el.passwordInput?.value || "";
-  if (loginValue === AUTH_LOGIN && passwordValue === AUTH_PASSWORD) {
+  if (!loginValue || !passwordValue) {
+    alert("Введи пошту й пароль.");
+    return;
+  }
+  if (el.loginBtn) el.loginBtn.disabled = true;
+  try {
+    await DB.signIn(loginValue, passwordValue);
+    if (!(await DB.isAdmin())) {
+      await DB.signOut();
+      alert("Цей акаунт не має прав адміна.");
+      return;
+    }
     store.isAuthorized = true;
-    sessionStorage.setItem("dunchland-auth", "true");
     if (el.passwordInput) el.passwordInput.value = "";
     addLog(store.state, "auth", "Керування відкрито.");
     render();
-    return;
+    resumeChatTurn();
+  } catch (error) {
+    alert(DB.describeError(error));
+  } finally {
+    if (el.loginBtn) el.loginBtn.disabled = false;
   }
-  alert("Невірний логін або пароль.");
 }
 
-function logout() {
+// Хід чату, який перервався перезавантаженням, продовжує лише адмін.
+function resumeChatTurn() {
+  if (!store.isAuthorized || store.isRolling || store.state.currentTurn !== "chat") return;
+  store.isRolling = true;
+  addLog(store.state, "system", "Продовжуємо хід чату...");
+  render();
+  setTimeout(executeChatTurn, 1000);
+}
+
+async function logout() {
+  window.clearTimeout(saveTimer);
+  try {
+    if (isRemoteReady) await persistGameData();
+  } catch (error) {
+    if (!confirm(`${getSaveErrorMessage(error)} Усе одно вийти?`)) return;
+  }
   store.isAuthorized = false;
-  sessionStorage.removeItem("dunchland-auth");
+  await DB.signOut();
   if (el.loginInput) el.loginInput.value = "";
   if (el.passwordInput) el.passwordInput.value = "";
   addLog(store.state, "auth", "Керування закрито.");
@@ -326,14 +354,17 @@ async function bootstrap() {
   const gameData = await loadGameData();
   store.state = gameData.state || createDefaultState();
   store.saveSlots = gameData.saveSlots || [];
+  if (gameData.loadFailed) addLog(store.state, "error", "База не відповідає. Прогрес не зберігатиметься, доки не оновиш сторінку.");
+  if (DB.hasSession()) {
+    store.isAuthorized = await DB.isAdmin().catch((error) => {
+      console.warn("Не вдалося перевірити вхід", error);
+      return false;
+    });
+  }
   setupMobilePanels();
   bindEvents();
   render();
-
-  if (store.state.currentTurn === "chat") {
-  addLog(store.state, "system", "Продовжуємо хід чату...");
-    setTimeout(executeChatTurn, 1000);
-}
+  resumeChatTurn();
 }
 
 bootstrap();

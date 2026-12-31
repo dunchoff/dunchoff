@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Адмінка | Dunchoff</title>
+  <link rel="icon" type="image/png" href="../assets/images/logo-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rubik:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="../styles.css?v=redesign-3" />
+  <link rel="stylesheet" href="admin.css?v=1" />
+</head>
+<body>
+  <div class="admin">
+    <header class="admin-head">
+      <h1>Адмінка</h1>
+      <nav>
+        <a href="../index.html">На сайт</a>
+        <button class="button" id="sign-out" type="button" hidden>Вийти</button>
+      </nav>
+    </header>
+    <p class="message" id="message" role="status" hidden></p>
+
+    <form class="box login" id="login" hidden>
+      <h2>Вхід</h2>
+      <label>Пошта <input name="email" type="email" autocomplete="username" required /></label>
+      <label>Пароль <input name="password" type="password" autocomplete="current-password" required /></label>
+      <button class="button primary" type="submit">Увійти</button>
+    </form>
+
+    <div id="workspace" hidden>
+      <section aria-labelledby="admin-events">
+        <div class="section-head">
+          <h2 id="admin-events">Івенти</h2>
+          <button class="button primary" id="add-event" type="button">Додати івент</button>
+        </div>
+        <div class="rows" id="rows"></div>
+      </section>
+
+      <form class="box" id="profile">
+        <h2>Про мене й посилання</h2>
+        <label>Короткий рядок під іменем <input name="lead" maxlength="120" /></label>
+        <label>Опис <textarea name="about" rows="4" maxlength="800"></textarea></label>
+        <div class="grid" id="links"></div>
+        <p class="hint">Порожнє посилання ховає кнопку на сайті.</p>
+        <button class="button primary" type="submit">Зберегти</button>
+      </form>
+    </div>
+  </div>
+
+  <dialog class="details editor" id="editor" aria-labelledby="editor-title">
+    <form id="event-form">
+      <h2 id="editor-title"></h2>
+      <label>Назва <input name="title" maxlength="120" required /></label>
+      <label>Короткий опис для картки <textarea name="summary" rows="2" maxlength="300"></textarea></label>
+      <label>Повний опис <textarea name="description" rows="7"></textarea></label>
+      <div class="grid">
+        <label>Статус
+          <select name="status">
+            <option value="">Без статусу</option>
+            <option value="live">Іде зараз</option>
+            <option value="soon">Скоро</option>
+            <option value="done">Завершено</option>
+          </select>
+        </label>
+        <label>Посилання <input name="link_url" placeholder="https://… або pages/…" /></label>
+      </div>
+      <div class="cover-field">
+        <img id="cover-preview" alt="Поточна обкладинка" hidden />
+        <label>Обкладинка <input name="cover" type="file" accept="image/*" /></label>
+      </div>
+      <label class="check"><input name="is_active" type="checkbox" /> Показувати на сайті</label>
+      <p class="message error" id="editor-error" role="alert" hidden></p>
+      <div class="editor-actions">
+        <button class="button primary" type="submit">Зберегти</button>
+        <button class="button" id="cancel" type="button">Скасувати</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../shared/db.js?v=2"></script>
+  <script src="../data/events.js?v=1"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>
