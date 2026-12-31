@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Onest:wght@300;400;500;600;700&family=Unbounded:wght@800;900&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=events-2" />
+  <link rel="stylesheet" href="styles.css?v=games-1" />
 </head>
 <body>
   <div class="backdrop" aria-hidden="true"></div>
@@ -65,14 +65,15 @@
     </nav>
 
     <main class="columns">
-      <section class="panel" id="events" aria-labelledby="events-title">
+      <section class="panel" id="games" aria-labelledby="games-title">
         <div class="panel-head">
-          <h2 id="events-title"><span aria-hidden="true">🎡</span>Івенти</h2>
-          <button class="tool sort" type="button" data-sort="events" aria-pressed="false" aria-label="Змінити порядок івентів" title="Змінити порядок івентів"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 4-4 4 4M7 4v16M21 16l-4 4-4-4M17 20V4"/></svg></button>
-          <button class="tool" type="button" data-search-toggle="events" aria-expanded="false" aria-controls="events-search" aria-label="Пошук івенту"><svg class="icon-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <h2 id="games-title"><span aria-hidden="true">🎮</span>Ігри</h2>
+          <button class="tool sort" type="button" data-sort="games" aria-pressed="false" aria-label="Спершу старіші" title="Спершу старіші"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 4-4 4 4M7 4v16M21 16l-4 4-4-4M17 20V4"/></svg></button>
+          <button class="tool" type="button" data-search-toggle="games" aria-expanded="false" aria-controls="games-search" aria-label="Пошук гри"><svg class="icon-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
-        <input class="search" id="events-search" type="search" placeholder="Пошук івенту…" aria-label="Пошук івенту" data-search="events" hidden />
-        <div class="scroll" id="event-list" tabindex="0" role="region" aria-labelledby="events-title"></div>
+        <div class="chips" data-chips="games" role="group" aria-label="Фільтр: Ігри"></div>
+        <input class="search" id="games-search" type="search" placeholder="Пошук гри…" aria-label="Пошук гри" data-search="games" hidden />
+        <div class="scroll" id="game-list" tabindex="0" role="region" aria-labelledby="games-title"></div>
       </section>
       <section class="panel" id="list" aria-labelledby="list-title">
         <div class="panel-head">
@@ -83,6 +84,10 @@
         <div class="chips" data-chips="list" role="group" aria-label="Фільтр: Фільми та серіали"></div>
         <input class="search" id="list-search" type="search" placeholder="Пошук фільму…" aria-label="Пошук фільму" data-search="list" hidden />
         <div class="scroll" id="entry-list" tabindex="0" role="region" aria-labelledby="list-title"></div>
+      </section>
+      <section class="panel" id="events" aria-labelledby="events-title">
+        <h2 id="events-title"><span aria-hidden="true">🎡</span>Івенти</h2>
+        <div class="event-list" id="event-list"></div>
       </section>
     </main>
   </div>
@@ -95,8 +100,9 @@
       </div>
       <nav aria-labelledby="footer-sections">
         <h2 id="footer-sections">Розділи</h2>
-        <a href="#events">Івенти</a>
+        <a href="#games">Ігри</a>
         <a href="#list">Фільми та серіали</a>
+        <a href="#events">Івенти</a>
         <a href="quiz/index.html">Топ вікторини</a>
         <a href="giveaway/index.html">Розіграші</a>
         <a href="https://docs.google.com/spreadsheets/d/1SoRbiHNCZE-vEYS1S6FRXIZBpCx49elOZs5bVSABj1M/edit?usp=sharing" target="_blank" rel="noreferrer">Пройдені ігри</a>
@@ -133,6 +139,6 @@
   <script src="shared/db.js?v=3"></script>
   <script src="data/events.js?v=8"></script>
   <script src="story.js?v=2"></script>
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>

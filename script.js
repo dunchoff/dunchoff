@@ -2,6 +2,7 @@ const STATUS_LABELS = { live: 'Іде зараз', soon: 'Скоро', done: 'З
 
 const view = {
   events: { items: (window.EVENTS || []).map(prepareEvent), query: '', reversed: false },
+  games: { items: [], filter: '', query: '', reversed: false, notice: 'Завантажую ігри…' },
   list: { items: [], filter: '', query: '', reversed: false, notice: 'Завантажую список…' },
 };
 
@@ -90,7 +91,7 @@ function renderChips(name, getValue, extra = []) {
   }));
 }
 
-const LISTS = { events: '#event-list', list: '#entry-list' };
+const LISTS = { events: '#event-list', games: '#game-list', list: '#entry-list' };
 
 function fillList(name, cards, emptyText) {
   const box = $(LISTS[name]);
@@ -130,15 +131,18 @@ const render = {
     if (reversed) visible.reverse();
     fillList('events', visible.map(createEventCard), 'Такого івенту немає. Спробуй інший запит.');
   },
-  list() {
-    const { items, filter, query, reversed, notice } = view.list;
-    const visible = items.filter((item) => (!filter || (filter === FAVORITES ? item.favorite : item.statusLabel === filter))
-      && matches(`${item.title} ${item.genres.join(' ')}`, query));
-    // Заплановане завжди після того, що вже дивився.
-    if (reversed) visible.reverse().sort((a, b) => a.isPlanned - b.isPlanned);
-    fillList('list', visible.map(createEntry), items.length ? 'Нічого не знайдено. Спробуй інший запит.' : notice);
-  },
+  games: () => renderEntries('games'),
+  list: () => renderEntries('list'),
 };
+
+function renderEntries(name) {
+  const { items, filter, query, reversed, notice } = view[name];
+  const visible = items.filter((item) => (!filter || (filter === FAVORITES ? item.favorite : item.statusLabel === filter))
+    && matches(`${item.title} ${item.genres.join(' ')}`, query));
+  // Заплановане завжди після того, що вже дивився.
+  if (reversed) visible.reverse().sort((a, b) => a.isPlanned - b.isPlanned);
+  fillList(name, visible.map(createEntry), items.length ? 'Нічого не знайдено. Спробуй інший запит.' : notice);
+}
 
 function createEventCard(item) {
   const card = node('article', 'card event');
@@ -238,6 +242,10 @@ async function loadStream() {
 
 const FAVORITES = 'Улюблене';
 const LIST_STATUSES = {
+  completed: { label: 'Пройдено', tone: 'done' },
+  playing: { label: 'Граю', tone: 'active' },
+  unplayed: { label: 'У планах', tone: '', isPlanned: true },
+  abandoned: { label: 'Кинуто', tone: 'dropped' },
   watched: { label: 'Переглянуто', tone: 'done' },
   watching: { label: 'Дивлюся', tone: 'active' },
   'on hold': { label: 'На паузі', tone: '' },
@@ -252,6 +260,7 @@ function prepareEntry(item) {
     ...item,
     genres: item.genres || [],
     poster: safeUrl(item.poster),
+    url: safeUrl(item.url),
     statusLabel: status?.label || item.status || '',
     tone: status?.tone || '',
     isPlanned: Boolean(status?.isPlanned),
@@ -261,6 +270,15 @@ function prepareEntry(item) {
 function formatDate(value) {
   const [year, month, day] = value.split('-');
   return `${day}.${month}.${year}`;
+}
+
+// Усі оцінки показуємо як «8/10». Одна зірочка в Notion — один бал.
+function formatRating(value) {
+  if (value == null || value === '') return '';
+  const number = String(value).match(/\d+(?:[.,]\d+)?/)?.[0];
+  const stars = (String(value).match(/[★⭐]/g) || []).length;
+  if (number) return `${number.replace('.', ',')}/10`;
+  return stars ? `${stars}/10` : String(value);
 }
 
 function createEntry(item) {
@@ -276,7 +294,15 @@ function createEntry(item) {
     poster.append(image);
   }
   const main = node('div', 'card-main');
-  main.append(node('h3', '', item.title));
+  const title = node('h3', '', item.url ? undefined : item.title);
+  if (item.url) {
+    const link = node('a', 'entry-link', item.title);
+    link.href = item.url;
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+    title.append(link);
+  }
+  main.append(title);
   if (item.genres.length) main.append(node('p', 'entry-genres', item.genres.join(', ')));
   const meta = node('p', 'entry-meta');
   if (item.statusLabel) meta.append(node('span', `status ${item.tone}`, item.statusLabel));
@@ -284,8 +310,11 @@ function createEntry(item) {
   if (item.favorite) meta.append(node('span', 'favorite', `♥ ${FAVORITES}`));
   main.append(meta);
   entry.append(poster, main);
-  if (item.rating != null && item.rating !== '') {
-    entry.append(node('span', 'badge rating', typeof item.rating === 'number' ? `★ ${String(item.rating).replace('.', ',')}` : item.rating));
+  const rating = formatRating(item.rating);
+  if (rating) {
+    const badge = node('span', 'badge rating', rating);
+    badge.setAttribute('aria-label', `Оцінка ${rating}`);
+    entry.append(badge);
   }
   return entry;
 }
@@ -373,19 +402,21 @@ document.querySelectorAll('[data-search]').forEach((input) => {
   });
 });
 
-async function loadList() {
+async function loadEntries(name, source) {
+  const state = view[name];
   try {
-    const { items } = await DB.callFunction('site-list');
-    // Заплановане йде після того, що вже дивився.
-    view.list.items = items.map(prepareEntry).sort((a, b) => a.isPlanned - b.isPlanned);
-    view.list.notice = 'Тут ще порожньо.';
-    renderChips('list', (item) => item.statusLabel, view.list.items.some((item) => item.favorite) ? [FAVORITES] : []);
+    const { items } = await DB.callFunction(source);
+    // Спершу те, що триває зараз, а заплановане в самому кінці.
+    const place = (item) => (item.isPlanned ? 2 : Number(item.tone !== 'active' || name === 'list'));
+    state.items = items.map(prepareEntry).sort((a, b) => place(a) - place(b));
+    state.notice = 'Тут ще порожньо.';
+    renderChips(name, (item) => (item.isPlanned ? '' : item.statusLabel), state.items.some((item) => item.favorite) ? [FAVORITES] : []);
   } catch (error) {
-    console.warn('Список із Notion недоступний', error);
-    view.list.notice = 'Список зараз недоступний. Зазирни трохи пізніше.';
+    console.warn(`Список із Notion недоступний: ${source}`, error);
+    state.notice = 'Список зараз недоступний. Зазирни трохи пізніше.';
   }
-  render.list();
-  reveal($(LISTS.list).children);
+  render[name]();
+  reveal($(LISTS[name]).children);
 }
 
 document.querySelectorAll('[data-search-toggle]').forEach((button) => {
@@ -466,10 +497,12 @@ async function loadProfile() {
 
 applyTheme(document.documentElement.dataset.theme);
 render.events();
+render.games();
 render.list();
 loadEvents();
 loadProfile();
-loadList();
+loadEntries('games', 'site-games');
+loadEntries('list', 'site-list');
 loadStream();
 setInterval(loadStream, 120000);
 document.addEventListener('visibilitychange', loadStream);
