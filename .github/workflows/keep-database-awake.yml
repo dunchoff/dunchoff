@@ -1,0 +1,68 @@
+# Щодня звертається до Supabase, щоб безкоштовний проєкт не поставили на паузу,
+# і зберігає копію даних у гілці backup. Читає лише те, що й так видно відвідувачам.
+# Якщо база не відповідає, завдання завершиться помилкою і GitHub надішле лист.
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/keep-database-awake.yml']
+
+permissions:
+  contents: write
+
+concurrency: keep-database-awake
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DB_URL: https://ghrcqivsjcoggoqugkqd.supabase.co
+      DB_KEY: sb_publishable_AiKDSajkULgsPSod0etN5w_1kMcyeDE
+    steps:
+      - name: Read the database
+        run: |
+          read_db() {
+            curl --fail-with-body -sS --retry 3 --retry-all-errors --max-time 30 -H "apikey: $DB_KEY" "$DB_URL/rest/v1/$1"
+          }
+          read_db 'site_events?select=*&order=id.asc' > events.json
+          read_db 'site_profile?select=*' > profile.json
+          read_db 'dunchland_state?select=*' > dunchland.json
+
+      - name: Save a copy to the backup branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Місяць у файлі дає щонайменше один коміт на місяць:
+          # без активності GitHub вимикає завдання за розкладом через 60 днів.
+          jq -n --arg month "$(date -u +%Y-%m)" \
+            --slurpfile events events.json --slurpfile profile profile.json --slurpfile dunchland dunchland.json \
+            '{month: $month, events: $events[0], profile: $profile[0], dunchland: $dunchland[0]}' > backup.json
+
+          repo="repos/$GITHUB_REPOSITORY"
+          if ! gh api "$repo/git/ref/heads/backup" > /dev/null 2>&1; then
+            gh api "$repo/git/refs" -f ref=refs/heads/backup -f sha="$GITHUB_SHA" > /dev/null
+          fi
+
+          sha=""
+          if gh api "$repo/contents/backup/site-data.json?ref=backup" > current.json 2> /dev/null; then
+            sha="$(jq -r .sha current.json)"
+          fi
+          if [ "$sha" = "$(git hash-object backup.json)" ]; then
+            echo "No changes since the last copy"
+            exit 0
+          fi
+
+          base64 -w0 backup.json > backup.b64
+          jq -n --rawfile content backup.b64 --arg sha "$sha" \
+            '{message: "Back up site data", branch: "backup", content: $content} + (if $sha == "" then {} else {sha: $sha} end)' > request.json
+          gh api -X PUT "$repo/contents/backup/site-data.json" --input request.json > /dev/null
+          echo "Backup saved"
+
+      - name: Check the Notion list
+        run: |
+          curl --fail-with-body -sS --retry 2 --max-time 60 -H "apikey: $DB_KEY" "$DB_URL/functions/v1/site-list" | jq -e '.items | length > 0'
