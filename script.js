@@ -25,10 +25,15 @@ function prepareEvent(event) {
 
 function prepareSections(sections) {
   if (!Array.isArray(sections)) return [];
-  return sections.filter((section) => section?.title).map((section) => ({
+  const isStory = (section) => /^історія/i.test(section.title.trim());
+  // Історія стоїть після всіх сезонів і з'являється, лише коли в ній є текст.
+  const filled = sections.filter((section) => section?.title && (!isStory(section) || section.text || section.games?.length));
+  return filled.sort((a, b) => isStory(a) - isStory(b)).map((section) => ({
     title: section.title,
     color: section.color || 'violet',
     text: section.text || '',
+    isStory: isStory(section),
+    link: safeUrl(section.link_url),
     games: Array.isArray(section.games) ? section.games.filter((game) => game?.title) : [],
   }));
 }
@@ -154,19 +159,23 @@ function createEventCard(item) {
   more.setAttribute('aria-label', `Детальніше: ${item.title}`);
   more.addEventListener('click', () => openDetails(item));
   actions.append(more);
+  const hasSeasons = item.sections.length > 0;
+  let link = null;
   if (item.link) {
-    const link = node('a', 'event-link', item.kind.action);
+    // Якщо є сезони, анонс стоїть останнім у їхньому ряду.
+    link = node('a', 'event-link', item.kind.action);
     link.href = item.link;
     link.target = '_blank';
     link.rel = 'noreferrer';
-    actions.append(link);
+    if (!hasSeasons) actions.append(link);
   } else {
     actions.append(node('span', 'event-soon', 'Посилання з’явиться згодом'));
   }
   body.append(actions);
-  if (item.sections.length) {
+  if (hasSeasons) {
     const seasons = node('div', 'seasons');
     seasons.append(...item.sections.map((section) => createSeasonButton(section, () => openDetails(item, section))));
+    if (link) seasons.append(link);
     body.append(seasons);
   }
   card.append(cover, body);
@@ -286,7 +295,18 @@ function showSection(item, section) {
     button.setAttribute('aria-pressed', String((item.sections[index - 1] || null) === section));
   });
   details.querySelector('.details-text').textContent = section ? section.text : item.description;
-  details.querySelector('.details-text').hidden = Boolean(section && !section.text);
+  details.querySelector('.details-text').hidden = Boolean(section && (!section.text || section.isStory));
+  const story = details.querySelector('.story');
+  story.hidden = !section?.isStory;
+  story.replaceChildren(...(section?.isStory ? [createStory(section.text, item.sections.flatMap((entry) => entry.games))] : []));
+  details.classList.toggle('is-story', Boolean(section?.isStory));
+  // У сезону може бути власний анонс. Якщо його немає, лишається анонс івенту.
+  const link = details.querySelector('.details-link');
+  const url = section?.link || (section?.isStory ? '' : item.link);
+  link.hidden = !url;
+  link.textContent = section?.link ? `Анонс: ${section.title}` : item.kind.action;
+  if (url) link.href = url;
+  else link.removeAttribute('href');
   const games = details.querySelector('.games');
   games.hidden = !section?.games.length;
   games.replaceChildren(...(section?.games || []).map((game) => {
@@ -315,7 +335,7 @@ function showSection(item, section) {
 
 function switchSection(item, section) {
   showSection(item, section);
-  reveal(details.querySelectorAll('.details-text:not([hidden]), .games li'));
+  reveal(details.querySelectorAll('.details-text:not([hidden]), .games li, .story > *'));
 }
 
 function openDetails(item, section = null) {
@@ -328,11 +348,6 @@ function openDetails(item, section = null) {
     ...item.sections.map((entry) => createSeasonButton(entry, () => switchSection(item, entry))),
   );
   showSection(item, section);
-  const link = details.querySelector('.details-link');
-  link.hidden = !item.link;
-  link.textContent = item.kind.action;
-  if (item.link) link.href = item.link;
-  else link.removeAttribute('href');
   details.showModal();
   // Сезон відкриваємо одразу на його вмісті, а не на обкладинці.
   details.scrollTop = 0;

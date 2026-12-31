@@ -317,9 +317,14 @@ function addSection(section) {
   color.append(...Object.entries(COLORS).map(([value, name]) => new Option(name, value)));
   color.value = COLORS[section.color] ? section.color : 'violet';
   const text = document.createElement('textarea');
-  text.rows = 2;
+  text.rows = /^історія/i.test(section.title || '') ? 14 : 2;
   text.value = section.text || '';
   text.dataset.field = 'text';
+  const link = document.createElement('input');
+  link.type = 'url';
+  link.placeholder = 'https://t.me/…';
+  link.value = section.link_url || '';
+  link.dataset.field = 'link_url';
   const games = createGameEditor(section.games || []);
 
   // Так кнопка виглядатиме на сайті.
@@ -352,7 +357,7 @@ function addSection(section) {
   const grid = document.createElement('div');
   grid.className = 'grid';
   grid.append(field('Назва кнопки', title), field('Колір', color));
-  box.append(actions, grid, field('Опис', text), games);
+  box.append(actions, grid, field('Опис', text), field('Посилання на анонс', link), games);
   box.getGames = games.getGames;
   $('#section-list').append(box);
   return title;
@@ -365,19 +370,31 @@ function readSections() {
       title: value('title'),
       color: value('color'),
       text: value('text'),
+      link_url: value('link_url'),
       games: box.getGames(),
     };
   });
 }
 
+function findStory() {
+  return [...$('#section-list').children].find((box) => box.querySelector('[data-field="title"]').value.trim().toLowerCase().startsWith('історія'));
+}
+
 document.querySelectorAll('[data-add-section]').forEach((button) => {
   button.addEventListener('click', () => {
-    const isSeason = button.dataset.addSection === 'season';
+    const kind = button.dataset.addSection;
+    const story = findStory();
+    if (kind === 'story' && story) return story.querySelector('[data-field="text"]').focus();
     const count = readSections().filter((section) => /^сезон/i.test(section.title)).length;
     const palette = Object.keys(COLORS).slice(0, 7);
-    const title = addSection(isSeason
-      ? { title: `Сезон ${count + 1}`, color: palette[count % palette.length] }
-      : { title: 'Спецівент', color: 'gold' });
+    const title = addSection({
+      season: { title: `Сезон ${count + 1}`, color: palette[count % palette.length] },
+      special: { title: 'Спецівент', color: 'gold' },
+      story: { title: 'Історія', color: 'gold' },
+    }[kind]);
+    if (kind === 'story') return title.closest('.section-item').querySelector('[data-field="text"]').focus();
+    // Історія на сайті завжди після сезонів, тож і тут новий сезон стає перед нею.
+    story?.before(title.closest('.section-item'));
     title.focus();
     title.select();
   });
