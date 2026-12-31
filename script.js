@@ -32,7 +32,8 @@ function prepareSections(sections) {
     title: section.title,
     color: section.color || 'violet',
     text: section.text || '',
-    isStory: isStory(section),
+    // Як книгу показуємо історію і все, де є картка випробування.
+    isBook: isStory(section) || /^#мдк\s.+:/im.test(section.text || ''),
     link: safeUrl(section.link_url),
     games: Array.isArray(section.games) ? section.games.filter((game) => game?.title) : [],
   }));
@@ -295,21 +296,24 @@ function showSection(item, section) {
     button.setAttribute('aria-pressed', String((item.sections[index - 1] || null) === section));
   });
   details.querySelector('.details-text').textContent = section ? section.text : item.description;
-  details.querySelector('.details-text').hidden = Boolean(section && (!section.text || section.isStory));
+  details.querySelector('.details-text').hidden = Boolean(section && (!section.text || section.isBook));
   const story = details.querySelector('.story');
-  story.hidden = !section?.isStory;
-  story.replaceChildren(...(section?.isStory ? [createStory(section.text, item.sections.flatMap((entry) => entry.games))] : []));
-  details.classList.toggle('is-story', Boolean(section?.isStory));
+  story.hidden = !section?.isBook;
+  story.replaceChildren(...(section?.isBook ? [createStory(section.text, item.sections.flatMap((entry) => entry.games))] : []));
+  details.classList.toggle('is-story', Boolean(section?.isBook));
+  details.dataset.tone = section?.isBook ? section.color : '';
   // У сезону може бути власний анонс. Якщо його немає, лишається анонс івенту.
   const link = details.querySelector('.details-link');
-  const url = section?.link || (section?.isStory ? '' : item.link);
+  const url = section?.link || (section?.isBook ? '' : item.link);
   link.hidden = !url;
   link.textContent = section?.link ? `Анонс: ${section.title}` : item.kind.action;
   if (url) link.href = url;
   else link.removeAttribute('href');
   const games = details.querySelector('.games');
-  games.hidden = !section?.games.length;
-  games.replaceChildren(...(section?.games || []).map((game) => {
+  // У книзі згадана гра вже має свою картку, тож у списку її не повторюємо.
+  const listed = (section?.games || []).filter((game) => !section.isBook || !section.text.toLowerCase().includes(game.title.toLowerCase()));
+  games.hidden = !listed.length;
+  games.replaceChildren(...listed.map((game) => {
     const row = node('li');
     const image = safeUrl(game.image);
     if (image) {

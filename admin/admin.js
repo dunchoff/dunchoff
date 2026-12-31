@@ -317,7 +317,7 @@ function addSection(section) {
   color.append(...Object.entries(COLORS).map(([value, name]) => new Option(name, value)));
   color.value = COLORS[section.color] ? section.color : 'violet';
   const text = document.createElement('textarea');
-  text.rows = /^історія/i.test(section.title || '') ? 14 : 2;
+  text.rows = /^історія/i.test(section.title || '') || section.text?.length > 200 ? 14 : 2;
   text.value = section.text || '';
   text.dataset.field = 'text';
   const link = document.createElement('input');

@@ -23,6 +23,11 @@ function createStory(text, games) {
   contents.setAttribute('aria-label', 'Зміст');
   story.append(contents);
 
+  // Короткий розділ може бути без заголовків усередині.
+  if (lines.length && !STORY_HEADING.test(lines[0])) {
+    target = node('section', 'story-chapter');
+    story.append(target);
+  }
   for (const line of lines) {
     const heading = line.match(STORY_HEADING);
     const card = line.match(STORY_CARD);
@@ -61,11 +66,18 @@ function createStory(text, games) {
   return story;
 }
 
-// Картинку беремо з ігор сезонів, якщо назва збігається.
+// Картинку й посилання беремо з ігор сезонів, якщо назва збігається.
 function createStoryCard(game, name, games) {
   const simplify = (value) => value.toLowerCase().replace(/[^\p{L}\d]/gu, '');
-  const image = safeUrl(games.find((item) => simplify(item.title) === simplify(game))?.image);
-  const card = node('div', 'story-card');
+  const found = games.find((item) => simplify(item.title) === simplify(game));
+  const image = safeUrl(found?.image);
+  const url = safeUrl(found?.url);
+  const card = node(url ? 'a' : 'div', 'story-card');
+  if (url) {
+    card.href = url;
+    card.target = '_blank';
+    card.rel = 'noreferrer';
+  }
   if (image) {
     const cover = node('img');
     cover.src = image;
