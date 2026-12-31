@@ -2,76 +2,89 @@
   "month": "2026-12",
   "events": [
     {
-      "id": 2,
-      "title": "VLADOVOROT",
-      "summary": "Інтерактивний івент з Колесом Фортуни та випадковими соло-челенджами.",
-      "description": "",
-      "image_url": "assets/images/events/thumbs/vladovorot.jpg",
-      "link_url": "pages/vladovorot/index.html",
-      "sort_order": 20,
-      "is_active": true,
-      "created_at": "2026-12-31T09:16:05.991443+00:00",
-      "updated_at": "2026-12-31T09:16:05.991443+00:00",
-      "status": ""
-    },
-    {
-      "id": 3,
-      "title": "VLADOVOROT CLASSIC",
-      "summary": "Класичний Hearthstone з Колесом Фортуни, випадковими челенджами та новими правилами кожної гри.",
-      "description": "",
-      "image_url": "assets/images/events/thumbs/vladovorot-classic.jpg",
-      "link_url": "pages/vladovorot-classic/index.html",
-      "sort_order": 30,
-      "is_active": true,
-      "created_at": "2026-12-31T09:16:05.991443+00:00",
-      "updated_at": "2026-12-31T09:16:05.991443+00:00",
-      "status": ""
-    },
-    {
-      "id": 4,
-      "title": "DunchLand",
-      "summary": "Настільна пригода для стрімів, де чат, удача й рішення змінюють події.",
-      "description": "",
-      "image_url": "assets/images/events/thumbs/dunchland.jpg",
-      "link_url": "pages/dunchland/index.html",
-      "sort_order": 40,
-      "is_active": true,
-      "created_at": "2026-12-31T09:16:05.991443+00:00",
-      "updated_at": "2026-12-31T09:16:05.991443+00:00",
-      "status": ""
-    },
-    {
       "id": 5,
       "title": "Традиційний марафон по Resident Evil",
-      "summary": "Повна подорож світом Resident Evil: фільми, анімація та основні ігри серії.",
-      "description": "",
+      "summary": "Щороку з 2023-го наприкінці року проходимо всі Resident Evil, а ще дивимося фільми й серіали цього всесвіту.",
+      "description": "Марафон недарма називається традиційним. З 2023 року наприкінці кожного року ми повертаємося у світ Resident Evil і проходимо всі ігри серії.\n\nА ще дивимося фільми й серіали цього всесвіту.",
       "image_url": "assets/images/events/thumbs/resident-evil-marathon.jpg",
       "link_url": "https://t.me/dunchoff_live/1143",
       "sort_order": 50,
       "is_active": true,
       "created_at": "2026-12-31T09:16:05.991443+00:00",
-      "updated_at": "2026-12-31T09:16:05.991443+00:00",
-      "status": ""
+      "updated_at": "2026-12-31T10:42:09.39+00:00",
+      "status": "",
+      "sections": []
     },
     {
-      "id": 6,
-      "title": "Двоє, не рахуючи dunchoff'a",
-      "summary": "Мініівент про Indiana Jones, UNCHARTED, загублені храми, артефакти, пастки й велику пригоду.",
-      "description": "",
-      "image_url": "assets/images/events/thumbs/dvoie-ne-rahuiuchy-dunchoffa.jpg",
-      "link_url": "#",
-      "sort_order": 60,
+      "id": 8,
+      "title": "#МДК",
+      "summary": "Сезони роглайків із Картками Челенджів. Портали нестабільні, тож трапляються й аномальні ігри.",
+      "description": "Марафон Дурних Челенджів складається із сезонів. Кожен сезон пропонує ігри жанру роглайк.\n\nАле портали нестабільні, тому інколи крізь них прориваються аномалії: ігри зовсім інших жанрів.",
+      "image_url": "https://ghrcqivsjcoggoqugkqd.supabase.co/storage/v1/object/public/event-covers/c3018506-bbd0-4196-9bc1-6989f89d2d70.jpg",
+      "link_url": "https://t.me/dunchoff_live/1188",
+      "sort_order": 70,
       "is_active": true,
-      "created_at": "2026-12-31T09:16:05.991443+00:00",
-      "updated_at": "2026-12-31T09:16:05.991443+00:00",
-      "status": ""
+      "created_at": "2026-12-31T10:24:24.146247+00:00",
+      "updated_at": "2026-12-31T10:49:45.823+00:00",
+      "status": "",
+      "sections": [
+        {
+          "text": "",
+          "color": "violet",
+          "games": [
+            {
+              "url": "https://store.steampowered.com/app/1145360/",
+              "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145360/header.jpg?t=1758127023",
+              "title": "Hades",
+              "anomaly": false
+            },
+            {
+              "url": "https://store.steampowered.com/app/1145350/",
+              "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/91ac334a2c137d08968ccc0bc474a02579602100/header.jpg?t=1779901265",
+              "title": "Hades II",
+              "anomaly": false
+            },
+            {
+              "url": "https://store.steampowered.com/app/2333000/",
+              "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2333000/2ce661be5b6e60b8fcc92ecdf3f9dc2dca2a9037/header.jpg?t=1793974979",
+              "title": "Silver Pines",
+              "anomaly": true
+            },
+            {
+              "url": "https://store.steampowered.com/app/1904480/",
+              "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1904480/65f868078425ea29b87cb85075fcd1b3a8b71400/header.jpg?t=1790865610",
+              "title": "Absolum",
+              "anomaly": false
+            },
+            {
+              "url": "https://store.steampowered.com/app/4231820/",
+              "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4231820/6b65aec2c398006aea8b76e1463cc34d0e4ba68b/header.jpg?t=1796948938",
+              "title": "Castlevania: Belmont's Curse",
+              "anomaly": false
+            },
+            {
+              "url": "https://store.steampowered.com/app/2623190/",
+              "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2623190/a7cee9165bb1bfc092c390c5cff215ce0e381dfc/header.jpg?t=1786648304",
+              "title": "The Elder Scrolls IV: Oblivion Remastered",
+              "anomaly": true
+            },
+            {
+              "url": "https://store.steampowered.com/app/588650/",
+              "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/588650/header.jpg?t=1796953849",
+              "title": "Dead Cells",
+              "anomaly": false
+            }
+          ],
+          "title": "Сезон 1"
+        }
+      ]
     }
   ],
   "profile": [
     {
       "id": "main",
       "lead": "Стример і вчитель із Черкас.",
-      "about": "Мене звати Владислав, мені 30, закінчив фізмат. На стрімах буває Hearthstone, Fortnite, Dota 2, CS і сингл-ігри, а ще багато IRL. Граю у своє задоволення, і кожен глядач може знайти щось для себе.",
+      "about": "Мене звати Владислав, мені 31(48), закінчив фізмат. На стрімах буває різне, прям макимально. Граю у своє задоволення, і кожен глядач може знайти щось для себе.",
       "links": {
         "x": "https://x.com/dunchoff",
         "tiktok": "https://www.tiktok.com/@dunchoff",
@@ -81,7 +94,7 @@
         "telegram": "https://t.me/dunchoff_live",
         "instagram": "https://www.instagram.com/dunchoff/"
       },
-      "updated_at": "2026-12-31T09:46:41.172+00:00"
+      "updated_at": "2026-12-31T14:14:07.512+00:00"
     }
   ],
   "dunchland": [
@@ -846,5 +859,13 @@
       "save_slots": [],
       "updated_at": "2026-12-31T09:48:29.092+00:00"
     }
-  ]
+  ],
+  "quiz": {
+    "resets": [
+      "2026-12-31T14:15:22.193+00:00",
+      "2026-12-31T15:09:07.756+00:00"
+    ],
+    "scores": []
+  },
+  "giveaway": []
 }
