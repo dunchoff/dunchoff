@@ -269,6 +269,8 @@ button.season:hover { border-color: var(--tone); }
 [data-theme="light"] .details { --ink: #3d3324; --gold-ink: #8a5a0b; --gold-line: rgba(138, 90, 11, .32); }
 .details[data-tone="blue"] { --ink: #ccd8e4; --gold-ink: #8fd0f7; --gold-line: rgba(143, 208, 247, .32); }
 [data-theme="light"] .details[data-tone="blue"] { --ink: #263645; --gold-ink: #0b5e8e; --gold-line: rgba(11, 94, 142, .3); }
+.details[data-tone="orange"] { --ink: #ecdccb; --gold-ink: #ff9f5a; --gold-line: rgba(255, 159, 90, .34); }
+[data-theme="light"] .details[data-tone="orange"] { --ink: #40291a; --gold-ink: #a63f07; --gold-line: rgba(166, 63, 7, .3); }
 .details.is-story { background: radial-gradient(120% 420px at 50% 0, color-mix(in srgb, var(--gold-ink) 12%, transparent), transparent) var(--surface); }
 .story { margin-top: 30px; color: var(--ink); font: 400 1.06rem/1.75 var(--serif); overflow-wrap: break-word; }
 @media (min-width: 641px) { .story { padding: 0 34px; } }
