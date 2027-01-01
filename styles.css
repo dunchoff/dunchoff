@@ -16,6 +16,8 @@
   --accent-line: rgba(167, 139, 250, .25);
   --green: #00d492;
   --gold: #ffb900;
+  --score-fair: #fde047;
+  --score-poor: #ff6b6b;
   --rose: #ff637e;
   --mist-a: rgba(127, 29, 29, .3);
   --mist-b: rgba(76, 29, 149, .34);
@@ -40,6 +42,8 @@
   --accent-soft: rgba(124, 58, 237, .09);
   --green: #007a55;
   --gold: #946200;
+  --score-fair: #855d00;
+  --score-poor: #c62828;
   --rose: #c70036;
   --mist-a: rgba(254, 205, 211, .4);
   --mist-b: rgba(221, 214, 254, .55);
@@ -162,7 +166,14 @@ h1 { font: 900 clamp(2.1rem, 6vw, 3.8rem)/1.02 var(--display); letter-spacing: -
 .card h3 { font-size: 1rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .badge { flex: none; align-self: flex-start; padding: 3px 9px; border: 1px solid var(--accent-line); border-radius: 12px; color: var(--accent-text); background: var(--accent-soft); font-size: .78rem; font-weight: 700; line-height: 1.3; }
 .badge.rating::before { content: "★ " / ""; }
-#entry-list .badge.rating { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 38%, transparent); background: color-mix(in srgb, var(--gold) 11%, transparent); }
+.badge.rating { --tone: var(--accent-text); display: inline-flex; align-items: baseline; gap: 1px; padding: 2px 9px; border-color: color-mix(in srgb, var(--tone) 42%, transparent); color: var(--tone); background: color-mix(in srgb, var(--tone) 13%, transparent); }
+.badge.rating::before { margin-right: 3px; font-size: .72rem; }
+.badge.rating b { font-size: 1.02rem; font-weight: 800; }
+.badge.rating small { font-size: .7rem; font-weight: 600; opacity: .7; }
+.badge.rating.good { --tone: var(--green); }
+.badge.rating.fair { --tone: var(--score-fair); }
+.badge.rating.poor { --tone: var(--score-poor); }
+.badge.rating.top { border-color: transparent; color: #2b1a00; background: linear-gradient(135deg, #fde68a, #f59e0b); box-shadow: 0 0 16px rgba(245, 158, 11, .45); }
 .badge.live { color: var(--green); border-color: currentColor; background: none; }
 .badge.done { color: var(--muted); border-color: var(--line); background: none; }
 
@@ -343,21 +354,30 @@ a.story-card:hover { border-color: var(--gold-ink); }
   .now { max-width: 150px; }
 }
 @media (max-width: 640px) {
-  .games img, #game-list .entry-poster { width: 94px; height: 44px; }
+  .games img { width: 94px; height: 44px; }
+  #game-list .entry-poster { width: 78px; height: 37px; }
+  .entry { gap: 11px; }
+  .entry-meta { gap: 2px 8px; }
+  .badge.rating { padding: 1px 7px; }
+  .badge.rating::before { margin-right: 2px; font-size: .66rem; }
+  .badge.rating b { font-size: .94rem; }
+  .badge.rating small { font-size: .64rem; }
   .shell { padding: 22px 20px 8px; }
   .topbar { gap: 10px; }
-  .topbar:has(.topbar-end) { grid-template-columns: auto 1fr auto; gap: 8px; }
-  .topbar-end { gap: 8px; }
-  .topbar:has(.topbar-end) .banner { justify-self: center; padding: 11px 14px; }
+  /* По дві кнопки з кожного боку, щоб банер стояв рівно посередині. */
+  .topbar:has(.topbar-end) { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; }
+  .topbar-start, .topbar-end { justify-content: flex-start; gap: 6px; }
+  .topbar-start > *, .topbar-end > * { flex: none; width: 38px; height: 38px; }
+  .topbar:has(.topbar-end) .banner { justify-self: center; max-width: 100%; padding: 11px 10px; }
   .topbar:has(.topbar-end) .banner img { display: none; }
-  /* На телефоні місця обмаль, тому лишаються кнопки вікторини, розіграшів і теми. */
-  .topbar-start .logo { display: none; }
   .quiz-link { margin: 0; }
   .quiz-link span { top: calc(100% + 5px); font-size: .62rem; }
   .banner { gap: 11px; padding: 11px 16px 11px 13px; }
   .banner b { font-size: .8rem; }
   .banner small { font-size: .69rem; letter-spacing: 0; }
   .banner.on-air small { max-width: 130px; }
+  .topbar:has(.topbar-end) .banner b { font-size: .74rem; }
+  .topbar:has(.topbar-end) .banner small { font-size: .66rem; }
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 12px; margin-top: 28px; }
   .hero-text { display: contents; }
   h1 { align-self: end; }
@@ -386,7 +406,9 @@ a.story-card:hover { border-color: var(--gold-ink); }
   .banner::after { display: none; }
 }
 @media (max-width: 350px) {
-  .topbar:has(.topbar-end) .banner { padding: 11px 9px; }
-  .topbar:has(.topbar-end) .banner b { font-size: .7rem; }
+  .shell:has(.topbar-end) { padding-inline: 14px; }
+  .topbar-start > *, .topbar-end > * { width: 34px; height: 34px; }
+  .topbar:has(.topbar-end) .banner { padding: 11px 7px; }
+  .topbar:has(.topbar-end) .banner b { font-size: .66rem; }
   .topbar:has(.topbar-end) .banner small { font-size: .62rem; }
 }

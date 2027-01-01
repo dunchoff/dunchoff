@@ -277,6 +277,14 @@ function formatRating(value) {
   return stars ? `${stars}/10` : String(value);
 }
 
+function scoreTone(score) {
+  const value = Number(score.replace(',', '.'));
+  if (!value) return '';
+  if (value >= 9) return 'top';
+  if (value >= 7) return 'good';
+  return value >= 5 ? 'fair' : 'poor';
+}
+
 function createEntry(item) {
   const entry = node('article', 'card entry');
   const poster = node('div', 'entry-poster');
@@ -308,7 +316,10 @@ function createEntry(item) {
   entry.append(poster, main);
   const rating = formatRating(item.rating);
   if (rating) {
-    const badge = node('span', 'badge rating', rating);
+    const [score, scale] = rating.split('/');
+    const badge = node('span', `badge rating ${scoreTone(score)}`);
+    badge.append(node('b', '', score));
+    if (scale) badge.append(node('small', '', `/${scale}`));
     badge.setAttribute('aria-label', `Оцінка ${rating}`);
     entry.append(badge);
   }
