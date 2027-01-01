@@ -47,6 +47,8 @@ textarea { resize: vertical; }
 .section-list { display: grid; gap: 14px; }
 .section-list:empty { display: none; }
 .section-item { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.section-item.is-hidden { border-style: dashed; }
+.section-hidden { flex-direction: row; font-weight: 400; }
 .section-actions, .section-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .section-actions .season { margin-right: auto; }
 .section-actions .button { padding: 0 14px; }

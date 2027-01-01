@@ -214,6 +214,7 @@ button.season:hover { border-color: var(--tone); }
 [data-theme="light"] .season[data-color="pink"] { --tone: #be185d; }
 [data-theme="light"] .season[data-color="gray"] { --tone: #57534e; }
 .details-tabs { margin-top: 14px; }
+.seasons + .seasons { margin-top: 7px; }
 .details-tabs .season { min-height: 38px; padding: 0 16px; border-radius: 19px; }
 #details-title { scroll-margin-top: 22px; }
 .games { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }

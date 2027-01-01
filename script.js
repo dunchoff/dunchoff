@@ -27,9 +27,18 @@ function prepareEvent(event) {
 function prepareSections(sections) {
   if (!Array.isArray(sections)) return [];
   const isStory = (section) => /^історія/i.test(section.title.trim());
-  // Історія стоїть після всіх сезонів і з'являється, лише коли в ній є текст.
+  // З такої назви починається новий ряд кнопок: «Том 1», «Том 2» або «Сезон 3».
+  const isVolume = (section) => /^(том|сезон)\s*\d/i.test(section.title.trim());
+  // Історія стоїть наприкінці свого тому і з'являється, лише коли в ній є текст.
   const filled = sections.filter((section) => section?.title && (!isStory(section) || section.text || section.games?.length));
-  return filled.sort((a, b) => isStory(a) - isStory(b)).map((section) => ({
+  let volume = 0;
+  const placed = filled.map((section) => {
+    if (isVolume(section)) volume += 1;
+    return { section, volume };
+  });
+  placed.sort((a, b) => a.volume - b.volume || isStory(a.section) - isStory(b.section));
+  return placed.map(({ section, volume: number }) => ({
+    volume: number,
     title: section.title,
     color: section.color || 'violet',
     text: section.text || '',
@@ -175,13 +184,24 @@ function createEventCard(item) {
   }
   body.append(actions);
   if (item.sections.length) {
-    const seasons = node('div', 'seasons');
-    seasons.append(...item.sections.map((section) => createSeasonButton(section, () => openDetails(item, section))));
-    body.append(seasons);
+    body.append(...createVolumeRows(item.sections, (section) => openDetails(item, section)));
   }
   card.append(cover, body);
   if (item.status) card.append(node('span', `badge ${item.status}`, STATUS_LABELS[item.status]));
   return card;
+}
+
+// Кожен том в окремому ряду, один під одним.
+function createVolumeRows(sections, onClick) {
+  const rows = new Map();
+  for (const section of sections) {
+    if (!rows.has(section.volume)) rows.set(section.volume, node('div', 'seasons'));
+    const button = createSeasonButton(section, () => onClick(section));
+    const volume = sections.find((entry) => entry.volume === section.volume);
+    if (volume !== section) button.setAttribute('aria-label', `${section.title}: ${volume.title}`);
+    rows.get(section.volume).append(button);
+  }
+  return [...rows.values()];
 }
 
 function createSeasonButton(section, onClick) {
@@ -383,10 +403,9 @@ function openDetails(item, section = null) {
   $('#details-title').textContent = item.title;
   const tabs = details.querySelector('.details-tabs');
   tabs.hidden = !item.sections.length;
-  tabs.replaceChildren(
-    createSeasonButton({ title: 'Про івент', color: 'gray' }, () => switchSection(item, null)),
-    ...item.sections.map((entry) => createSeasonButton(entry, () => switchSection(item, entry))),
-  );
+  const about = node('div', 'seasons');
+  about.append(createSeasonButton({ title: 'Про івент', color: 'gray' }, () => switchSection(item, null)));
+  tabs.replaceChildren(about, ...createVolumeRows(item.sections, (entry) => switchSection(item, entry)));
   showSection(item, section);
   details.showModal();
   // Сезон відкриваємо одразу на його вмісті, а не на обкладинці.

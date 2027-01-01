@@ -19,6 +19,9 @@ const PROFILE_DEFAULTS = {
 const COLORS = { violet: 'Фіолетовий', blue: 'Синій', green: 'Зелений', gold: 'Золотий', orange: 'Помаранчевий', red: 'Червоний', pink: 'Рожевий', gray: 'Сірий' };
 
 let events = [];
+// Приховані розділи лежать окремим вимкненим записом, який база віддає лише адміну.
+const DRAFT = 'draft:';
+let drafts = new Map();
 let editing = null;
 let previewUrl = '';
 
@@ -89,7 +92,10 @@ async function openWorkspace() {
 }
 
 async function loadEvents() {
-  events = await DB.readAsAdmin('site_events?select=*&order=sort_order.asc,id.asc');
+  const rows = await DB.readAsAdmin('site_events?select=*&order=sort_order.asc,id.asc');
+  const isDraft = (row) => row.link_url.startsWith(DRAFT);
+  drafts = new Map(rows.filter(isDraft).map((row) => [Number(row.link_url.slice(DRAFT.length)), row]));
+  events = rows.filter((row) => !isDraft(row));
   renderRows();
 }
 
@@ -104,7 +110,8 @@ function renderRows() {
     const title = document.createElement('h3');
     title.textContent = event.title;
     const state = document.createElement('p');
-    state.textContent = [STATUS_LABELS[event.status], event.is_active ? '' : 'Приховано'].filter(Boolean).join(', ') || 'Без статусу';
+    const hidden = drafts.get(event.id)?.sections.length;
+    state.textContent = [STATUS_LABELS[event.status], event.is_active ? '' : 'Приховано', hidden ? `прихованих розділів: ${hidden}` : ''].filter(Boolean).join(', ') || 'Без статусу';
     text.append(title, state);
 
     const actions = document.createElement('div');
@@ -127,6 +134,23 @@ function renderRows() {
     return row;
   }));
   if (!events.length) $('#rows').textContent = 'Івентів ще немає. Додай перший.';
+}
+
+// Розділи івенту разом із прихованими, кожен на своєму місці.
+function allSections(event) {
+  const sections = [...(event.sections || [])];
+  for (const { place, ...section } of drafts.get(event.id)?.sections || []) sections.splice(place, 0, { ...section, is_hidden: true });
+  return sections;
+}
+
+async function saveDraft(event, sections) {
+  const draft = drafts.get(event.id);
+  if (!draft && !sections.length) return;
+  if (draft) return updateEvent(draft.id, { sections });
+  const [row] = requireRows(await DB.write('POST', 'site_events', {
+    title: `Приховане: ${event.title}`, link_url: DRAFT + event.id, is_active: false, sort_order: 9999, sections,
+  }));
+  drafts.set(event.id, row);
 }
 
 function updateEvent(id, changes) {
@@ -153,6 +177,8 @@ async function remove(event) {
   await busy($('#workspace'), async () => {
     try {
       requireRows(await DB.write('DELETE', `site_events?id=eq.${event.id}`));
+      const draft = drafts.get(event.id);
+      if (draft) requireRows(await DB.write('DELETE', `site_events?id=eq.${draft.id}`));
       showMessage('Івент видалено.');
       await loadEvents();
     } catch (error) {
@@ -354,10 +380,21 @@ function addSection(section) {
   add('↓', 'Нижче', () => box.nextElementSibling?.after(box));
   add('Прибрати', 'Прибрати сезон', () => box.remove(), true);
 
+  const hidden = document.createElement('input');
+  hidden.type = 'checkbox';
+  hidden.checked = Boolean(section.is_hidden);
+  hidden.dataset.field = 'is_hidden';
+  const check = field('Приховано, бачу лише я. Щоб опублікувати, зніми позначку і збережи', hidden);
+  check.className = 'check section-hidden';
+  check.prepend(hidden);
+  const showHidden = () => box.classList.toggle('is-hidden', hidden.checked);
+  hidden.addEventListener('change', showHidden);
+  showHidden();
+
   const grid = document.createElement('div');
   grid.className = 'grid';
   grid.append(field('Назва кнопки', title), field('Колір', color));
-  box.append(actions, grid, field('Опис', text), field('Посилання на анонс', link), games);
+  box.append(actions, check, grid, field('Опис', text), field('Посилання на анонс', link), games);
   box.getGames = games.getGames;
   $('#section-list').append(box);
   return title;
@@ -372,12 +409,17 @@ function readSections() {
       text: value('text'),
       link_url: value('link_url'),
       games: box.getGames(),
+      is_hidden: box.querySelector('[data-field="is_hidden"]').checked,
     };
   });
 }
 
+// Шукає історію останнього тому: у кожного тому вона своя.
 function findStory() {
-  return [...$('#section-list').children].find((box) => box.querySelector('[data-field="title"]').value.trim().toLowerCase().startsWith('історія'));
+  const titleOf = (box) => box.querySelector('[data-field="title"]').value.trim();
+  const boxes = [...$('#section-list').children];
+  const start = boxes.findLastIndex((box) => /^(том|сезон)\s*\d/i.test(titleOf(box)));
+  return boxes.slice(Math.max(0, start)).find((box) => /^історія/i.test(titleOf(box)));
 }
 
 document.querySelectorAll('[data-add-section]').forEach((button) => {
@@ -385,16 +427,16 @@ document.querySelectorAll('[data-add-section]').forEach((button) => {
     const kind = button.dataset.addSection;
     const story = findStory();
     if (kind === 'story' && story) return story.querySelector('[data-field="text"]').focus();
-    const count = readSections().filter((section) => /^сезон/i.test(section.title)).length;
+    const count = readSections().filter((section) => /^(том|сезон)/i.test(section.title)).length;
     const palette = Object.keys(COLORS).slice(0, 7);
     const title = addSection({
-      season: { title: `Сезон ${count + 1}`, color: palette[count % palette.length] },
+      season: { title: `Том ${count + 1}`, color: palette[count % palette.length] },
       special: { title: 'Спецівент', color: 'gold' },
       story: { title: 'Історія', color: 'gold' },
     }[kind]);
     if (kind === 'story') return title.closest('.section-item').querySelector('[data-field="text"]').focus();
-    // Історія на сайті завжди після сезонів, тож і тут новий сезон стає перед нею.
-    story?.before(title.closest('.section-item'));
+    // Спецівент належить до останнього тому, тож стає перед його історією.
+    if (kind === 'special') story?.before(title.closest('.section-item'));
     title.focus();
     title.select();
   });
@@ -416,9 +458,9 @@ function openEditor(event = null) {
   $('#section-list').replaceChildren();
   $('.section-add').hidden = !canEditSections;
   $('#sections-hint').textContent = canEditSections
-    ? 'Кожен стане кольоровою кнопкою на картці. Впиши назву гри або встав посилання Steam, і картинка додасться сама.'
+    ? 'Кожен том починає новий ряд кнопок, а все після нього належить до цього тому. Впиши назву гри або встав посилання Steam, і картинка додасться сама.'
     : 'Щоб редагувати сезони, запусти supabase/event_sections.sql у Supabase.';
-  if (canEditSections) (event?.sections || []).forEach(addSection);
+  if (canEditSections) (event ? allSections(event) : []).forEach(addSection);
   setPreview(event?.image_url ? resolveImage(event.image_url) : '');
   $('#editor').showModal();
 }
@@ -452,7 +494,7 @@ $('#event-form').addEventListener('submit', async (submit) => {
   const problem = !field.title.value.trim() ? 'Додай назву.' : linkProblem(link);
   if (problem) return showError(problem);
   if ([...form.querySelectorAll('[data-new-game]')].some((input) => input.value.trim())) return showError('Гру вписано, але не додано. Натисни «Додати гру» або очисти поле.');
-  if (hasSections() && readSections().some((section) => !section.title)) return showError('Додай назву кожному сезону або прибери зайвий.');
+  if (hasSections() && readSections().some((section) => !section.title)) return showError('Додай назву кожному розділу або прибери зайвий.');
 
 
   await busy(form, async () => {
@@ -466,13 +508,26 @@ $('#event-form').addEventListener('submit', async (submit) => {
         is_active: field.is_active.checked,
       };
       await Promise.all(searches);
-      if (hasSections()) data.sections = readSections();
+      const hidden = [];
+      if (hasSections()) {
+        data.sections = [];
+        readSections().forEach(({ is_hidden: isHidden, ...section }, place) => {
+          if (isHidden) hidden.push({ ...section, place });
+          else data.sections.push(section);
+        });
+      }
       if (field.cover.files[0]) data.image_url = await DB.uploadCover(await shrinkImage(field.cover.files[0]));
       if (editing) {
+        // Спершу пишемо туди, куди розділ переходить, щоб за збою він ніде не загубився.
+        const isHiding = hidden.length > (drafts.get(editing.id)?.sections.length || 0);
+        if (isHiding) await saveDraft(editing, hidden);
         await updateEvent(editing.id, data);
+        if (!isHiding) await saveDraft(editing, hidden);
       } else {
         data.sort_order = Math.max(0, ...events.map((event) => event.sort_order)) + 10;
-        requireRows(await DB.write('POST', 'site_events', data));
+        const [created] = requireRows(await DB.write('POST', 'site_events', data));
+        editing = created;
+        await saveDraft(created, hidden);
       }
       $('#editor').close();
       showMessage('Івент збережено.');
