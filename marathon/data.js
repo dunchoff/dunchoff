@@ -7,7 +7,7 @@ window.MARATHON = (() => {
 
   const groups = [
     {
-      title: 'Ремейки',
+      title: 'Ігри',
       items: [
         { id: 're2-2019', title: 'Resident Evil 2', date: '2019-01-25', text: 'Ніч Леона й Клер у поліцейському відділку Ракун-Сіті з камерою з-за плеча. І важкими кроками Тирана десь поруч.', years: [2023, 2024, 2026], review: `Графіка виглядає дуже реалістично та моторошно, а звуковий супровід доповнює цю атмосферу страху та жаху.
 Механіка геймплею дійсно продумана до дрібниць, а геймплей в цілому дуже захоплюючий. На початку гри ви маєте досліджувати навколишнє середовище, збирати ресурси та зброю, щоб готуватися до більш складних завдань та боротьби зі звірями.
@@ -21,11 +21,6 @@ window.MARATHON = (() => {
 У цілому, Resident Evil 3 - це добре виконана гра, яка варта уваги шанувальників серії та любителів хоррорів. Вона не досягає того ж рівня, що й її попередник, але все ще має багато чого пропонувати, щоб зацікавити та розважити гравців.` },
         { id: 're4-2023', title: 'Resident Evil 4', date: '2023-03-24', text: 'Леон знову їде в іспанське село по Ешлі. Похмуріша версія класики, де ножем можна відбити навіть бензопилу.', years: [2023, 2024, 2026] },
         { id: 'veronica-2027', title: 'Resident Evil Veronica', date: 'кінець 2027', text: 'Ремейк Code: Veronica. Клер і Кріс Редфілди повернуться в оновленому вигляді. Гра ще не вийшла.' },
-      ],
-    },
-    {
-      title: 'Ігри',
-      items: [
         { id: 're1-1996', title: 'Resident Evil', date: '1996-03-22', text: 'Загін S.T.A.R.S. шукає зниклих колег і опиняється замкненим в особняку Спенсера, повному зомбі. Звідси все почалося.', years: [2025] },
         { id: 're2-1998', title: 'Resident Evil 2', date: '1998-01-21', text: 'Перший день Леона Кеннеді в поліції збігається із загибеллю Ракун-Сіті. Разом із Клер Редфілд він шукає вихід із міста.', years: [2025] },
         { id: 're3-1999', title: 'Resident Evil 3: Nemesis', date: '1999-09-22', text: 'Джилл Валентайн вибирається з охопленого вірусом Ракун-Сіті, а за нею полює невтомний Немезіс.', years: [2025] },
@@ -72,11 +67,15 @@ window.MARATHON = (() => {
   // Поруч із розділами івенту лежить один запис без назви: роки й відгуки за id.
   const findSaved = (sections) => (Array.isArray(sections) ? sections : []).find((section) => section?.kind === KIND);
 
+  // Гра без точної дати, як «кінець 2027», стає останньою у своєму році.
+  const dateKey = (date) => (/^\d{4}-/.test(date) ? date : `${date.match(/\d{4}/)?.[0] || ''}-12-31`);
+
+  // Від новіших до старіших.
   function getItems(sections) {
     const saved = findSaved(sections)?.items || {};
     return groups.map((group) => ({
       title: group.title,
-      items: group.items.map((item) => ({ ...item, years: saved[item.id]?.years ?? item.years ?? [], review: saved[item.id]?.review ?? item.review ?? '' })),
+      items: group.items.map((item) => ({ ...item, years: saved[item.id]?.years ?? item.years ?? [], review: saved[item.id]?.review ?? item.review ?? '' })).sort((a, b) => dateKey(b.date).localeCompare(dateKey(a.date))),
     }));
   }
 
