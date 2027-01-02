@@ -505,8 +505,6 @@ document.querySelectorAll('[data-add-section]').forEach((button) => {
       story: { title: 'Історія', color: 'gold' },
     }[kind]);
     if (kind === 'story') return title.closest('.section-item').querySelector('[data-field="text"]').focus();
-    // Спецівент належить до останнього тому, тож стає перед його історією.
-    if (kind === 'special') story?.before(title.closest('.section-item'));
     title.focus();
     title.select();
   });

@@ -18,7 +18,7 @@ function store(key, value) {
   }
 }
 
-function node(tag, className, text) {
+function node(tag, className = '', text = '') {
   const element = document.createElement(tag);
   element.className = className;
   element.textContent = text;

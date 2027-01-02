@@ -1,7 +1,7 @@
 const STATUS_LABELS = { live: 'Іде зараз', soon: 'Скоро', done: 'Завершено' };
 
 // Деякі івенти мають власну сторінку замість вікна. Ключ — id івенту в базі.
-const EVENT_PAGES = { 5: 'marathon/index.html' };
+const EVENT_PAGES = { 5: 'marathon/', 8: 'mdk/' };
 
 const view = {
   events: { items: (window.EVENTS || []).map(prepareEvent), query: '', reversed: false },
@@ -28,31 +28,6 @@ function prepareEvent(event) {
   };
 }
 
-function prepareSections(sections) {
-  if (!Array.isArray(sections)) return [];
-  const isStory = (section) => /^історія/i.test(section.title.trim());
-  // З такої назви починається новий ряд кнопок: «Том 1», «Том 2» або «Сезон 3».
-  const isVolume = (section) => /^(том|сезон)\s*\d/i.test(section.title.trim());
-  // Історія стоїть наприкінці свого тому і з'являється, лише коли в ній є текст.
-  const filled = sections.filter((section) => section?.title && (!isStory(section) || section.text || section.games?.length));
-  let volume = 0;
-  const placed = filled.map((section) => {
-    if (isVolume(section)) volume += 1;
-    return { section, volume };
-  });
-  placed.sort((a, b) => a.volume - b.volume || isStory(a.section) - isStory(b.section));
-  return placed.map(({ section, volume: number }) => ({
-    volume: number,
-    title: section.title,
-    color: section.color || 'violet',
-    text: section.text || '',
-    // Як книгу показуємо історію і все, де є картка випробування.
-    isBook: isStory(section) || /^#мдк\s.+:/im.test(section.text || ''),
-    link: safeUrl(section.link_url),
-    games: Array.isArray(section.games) ? section.games.filter((game) => game?.title) : [],
-  }));
-}
-
 // Для старих важких обкладинок із папки сайту є зменшені копії.
 function getCover(value) {
   const url = safeUrl(value) || 'assets/images/events/thumbs/dunchland.jpg';
@@ -63,14 +38,6 @@ function getEventKind(link) {
   if (!link) return { action: '' };
   if (new URL(link, location.href).pathname.includes('/pages/')) return { action: 'Відкрити гру' };
   return { action: 'Читати анонс' };
-}
-
-// Пропускає лише звичайні адреси, щоб у посилання не потрапив javascript: тощо.
-function safeUrl(value) {
-  const url = String(value || '').trim();
-  if (!url || url === '#') return '';
-  if (/^https?:\/\//i.test(url)) return url;
-  return /^[a-z][a-z\d+.-]*:|^\/\//i.test(url) ? '' : url;
 }
 
 function matches(text, query) {
@@ -117,8 +84,6 @@ function updateFade(box) {
   box.classList.remove('is-long');
   box.classList.toggle('is-long', box.scrollHeight > box.clientHeight + 1);
 }
-
-const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Елементи з'являються один за одним. Далі дванадцятого їх однаково не видно.
 function reveal(elements) {
@@ -183,7 +148,8 @@ function createEventCard(item) {
     actions.append(node('span', 'event-soon', 'Посилання з’явиться згодом'));
   }
   body.append(actions);
-  if (item.sections.length) {
+  // Якщо івент має сторінку, його розділи живуть там.
+  if (item.sections.length && !item.page) {
     body.append(...createVolumeRows(item.sections, (section) => openDetails(item, section)));
   }
   card.append(cover, body);
@@ -200,27 +166,6 @@ function createOpener(item, className, text) {
     opener.addEventListener('click', () => openDetails(item));
   }
   return opener;
-}
-
-// Кожен том в окремому ряду, один під одним.
-function createVolumeRows(sections, onClick) {
-  const rows = new Map();
-  for (const section of sections) {
-    if (!rows.has(section.volume)) rows.set(section.volume, node('div', 'seasons'));
-    const button = createSeasonButton(section, () => onClick(section));
-    const volume = sections.find((entry) => entry.volume === section.volume);
-    if (volume !== section) button.setAttribute('aria-label', `${section.title}: ${volume.title}`);
-    rows.get(section.volume).append(button);
-  }
-  return [...rows.values()];
-}
-
-function createSeasonButton(section, onClick) {
-  const button = node('button', 'season', section.title);
-  button.type = 'button';
-  button.dataset.color = section.color;
-  button.addEventListener('click', onClick);
-  return button;
 }
 
 // Біля аватара показуємо івент, який іде зараз або буде наступним.

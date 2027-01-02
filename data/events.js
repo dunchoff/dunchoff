@@ -12,7 +12,7 @@ window.EVENT_DESCRIPTIONS = {
 window.EVENT_SECTIONS = {
   '#МДК': [
     {
-      title: 'Сезон 1',
+      title: 'Том 1',
       color: 'violet',
       link_url: 'https://t.me/dunchoff_live/1263',
       games: [
@@ -29,6 +29,6 @@ window.EVENT_SECTIONS = {
 };
 
 window.EVENTS = [
-  { title: '#МДК', summary: 'Сезони роглайків. Портали нестабільні, тож трапляються й аномальні ігри.', image_url: 'assets/images/events/thumbs/mdk.webp', link_url: 'https://t.me/dunchoff_live/1188' },
+  { id: 8, title: '#МДК', summary: 'Сезони роглайків. Портали нестабільні, тож трапляються й аномальні ігри.', image_url: 'assets/images/events/thumbs/mdk.webp', link_url: 'https://t.me/dunchoff_live/1188' },
   { id: 5, title: 'Традиційний марафон по Resident Evil', summary: 'Щороку з 2023-го наприкінці року проходимо всі Resident Evil, а ще дивимося фільми й серіали цього всесвіту.', image_url: 'assets/images/events/thumbs/resident-evil-marathon.jpg', link_url: 'https://t.me/dunchoff_live/1143' },
 ];
