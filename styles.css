@@ -114,6 +114,14 @@ h1 { font: 900 clamp(2.1rem, 6vw, 3.8rem)/1.02 var(--display); letter-spacing: -
 .banner.on-air small { max-width: min(320px, 34vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes on-air { from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 65%, transparent); } to { box-shadow: 0 0 0 9px transparent; } }
 
+.avatar-box { display: grid; flex: none; justify-items: center; gap: 14px; }
+/* Напис як неонова вивіска: колір переливається, світло зрідка мигтить. */
+.market-link { padding: 5px 4px; font: 800 .95rem/1.2 var(--display); letter-spacing: -.02em; white-space: nowrap; }
+.market-link span { display: block; color: transparent; background: linear-gradient(100deg, #a78bfa, #f0abfc 25%, #f472b6 50%, #f0abfc 75%, #a78bfa) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 7px rgba(217, 70, 239, .75)); transition: filter .2s; animation: neon-flow 5s linear infinite, neon-flicker 7s linear infinite; }
+[data-theme="light"] .market-link span { background-image: linear-gradient(100deg, #6d28d9, #a21caf 25%, #be185d 50%, #a21caf 75%, #6d28d9); filter: drop-shadow(0 0 6px rgba(192, 38, 211, .35)); }
+.market-link:hover span { filter: drop-shadow(0 0 5px #e879f9) drop-shadow(0 0 16px #c026d3); animation-name: neon-flow; }
+@keyframes neon-flow { to { background-position: -200% 0; } }
+@keyframes neon-flicker { 0%, 90%, 92.5%, 95.5%, 100% { opacity: 1; } 91%, 94% { opacity: .35; } }
 .avatar { position: relative; flex: none; width: 160px; height: 160px; padding: 10px; border-radius: 50%; isolation: isolate; }
 .avatar::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from var(--turn), #a78bfa, #7c3aed, #db2777, #f0abfc, #a78bfa); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); animation: spin 9s linear infinite; }
 .avatar::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 50%; box-shadow: 0 0 44px 4px rgba(147, 80, 246, .62); animation: breathe 4.5s ease-in-out infinite alternate; }
@@ -312,11 +320,11 @@ a.story-card:hover { border-color: var(--gold-ink); }
 }
 
 /* Перша поява сторінки, зверху донизу. */
-.shell .topbar, .shell h1, .hero-lead, .hero-copy, .avatar, .hero-side, .socials a, .panel { animation: rise .6s cubic-bezier(.2, .8, .3, 1) backwards; }
+.shell .topbar, .shell h1, .hero-lead, .hero-copy, .avatar, .market-link, .hero-side, .socials a, .panel { animation: rise .6s cubic-bezier(.2, .8, .3, 1) backwards; }
 .shell h1 { animation-delay: .07s; }
 .hero-lead { animation-delay: .14s; }
 .hero-copy { animation-delay: .2s; }
-.avatar, .hero-side { animation-delay: .16s; }
+.avatar, .market-link, .hero-side { animation-delay: .16s; }
 .socials a { animation-delay: calc(.24s + var(--i, 0) * .04s); }
 .socials a:nth-child(2) { --i: 1; }
 .socials a:nth-child(3) { --i: 2; }
@@ -389,7 +397,9 @@ a.story-card:hover { border-color: var(--gold-ink); }
   .hero-now { grid-column: 1 / -1; justify-items: start; gap: 10px; margin: 0; }
   .now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; max-width: none; text-align: left; }
   .now span { font-size: 1.05rem; }
-  .avatar { grid-area: 1 / 2 / 3 / 3; width: 116px; height: 116px; padding: 7px; }
+  .avatar-box { grid-area: 1 / 2 / 3 / 3; gap: 8px; }
+  .market-link { font-size: .78rem; }
+  .avatar { width: 116px; height: 116px; padding: 7px; }
   .hero-side { display: none; }
   .socials { margin: 22px 0 32px; }
   .tool { width: 44px; height: 44px; }
