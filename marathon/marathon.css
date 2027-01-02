@@ -1,0 +1,36 @@
+/* Сторінка марафону. Спільні елементи беруться зі styles.css і quiz.css. */
+:root { --blood: #f87171; }
+:root[data-theme="light"] { --blood: #b91c1c; }
+.re-head .event-link { margin-top: 12px; }
+.re-years { position: sticky; z-index: 5; top: 0; margin: 0 -8px 26px; padding: 12px 8px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); }
+#years { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 7px; }
+#years .month { min-height: 44px; font-size: .95rem; }
+#years .month[aria-pressed="true"] { border-color: #b91c1c; background: #b91c1c; }
+#year-note { margin-top: 9px; color: var(--muted); font-size: .88rem; }
+.re-group + .re-group { margin-top: 40px; }
+.re-group h2 { font-size: 1.35rem; }
+.re-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; }
+.re-card { align-items: flex-start; padding: 12px; scroll-margin-top: 110px; }
+.re-cover { flex: none; width: 96px; height: 144px; border-radius: 9px; object-fit: cover; background: var(--surface-2); }
+.re-card h3 { padding-top: 2px; }
+.re-card:has(.re-review) h3 { padding-right: 46px; }
+.re-date { margin-top: 3px; color: var(--muted); font: 400 .78rem/1.4 var(--mono); }
+.re-text { margin-top: 7px; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.re-review { position: absolute; z-index: 1; top: 10px; right: 10px; color: var(--gold); }
+.re-review:hover, .re-review[aria-expanded="true"] { border-color: var(--gold); color: var(--gold); }
+.re-card.is-played { border-color: var(--blood); box-shadow: 0 0 24px color-mix(in srgb, var(--blood) 22%, transparent); }
+.re-card.is-played .re-date { color: var(--blood); }
+.re-card.is-dim > :not(.re-review) { opacity: .32; }
+.re-card.is-dim .re-cover { filter: grayscale(1); }
+.re-card > * { transition: opacity .25s, filter .25s; }
+
+.re-popup { position: absolute; inset: auto; width: min(420px, 100vw - 24px); margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; color: var(--text); background: var(--surface); box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+.re-popup:popover-open { display: flex; flex-direction: column; animation: drop .2s cubic-bezier(.2, .8, .3, 1); }
+.re-popup h3 { flex: none; padding: 15px 18px 10px; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.re-popup p { padding: 0 18px 17px; overflow-y: auto; color: var(--muted); font-size: .92rem; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; scrollbar-width: thin; }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+
+@media (max-width: 760px) {
+  .re-list { grid-template-columns: minmax(0, 1fr); }
+  .re-cover { width: 84px; height: 126px; }
+}

@@ -1,5 +1,8 @@
 const STATUS_LABELS = { live: 'Іде зараз', soon: 'Скоро', done: 'Завершено' };
 
+// Деякі івенти мають власну сторінку замість вікна. Ключ — id івенту в базі.
+const EVENT_PAGES = { 5: 'marathon/index.html' };
+
 const view = {
   events: { items: (window.EVENTS || []).map(prepareEvent), query: '', reversed: false },
   games: { items: [], filter: '', query: '', reversed: false, notice: 'Завантажую ігри…' },
@@ -15,6 +18,7 @@ function prepareEvent(event) {
   return {
     title,
     link,
+    page: EVENT_PAGES[event.id] || '',
     kind: getEventKind(link),
     status: STATUS_LABELS[event.status] ? event.status : '',
     summary: event.summary || '',
@@ -162,16 +166,12 @@ function createEventCard(item) {
 
   const body = node('div', 'card-main');
   const heading = node('h3');
-  const open = node('button', 'event-open', item.title);
-  open.type = 'button';
-  open.addEventListener('click', () => openDetails(item));
+  const open = createOpener(item, 'event-open', item.title);
   heading.append(open);
   body.append(heading, node('p', 'event-summary', item.summary));
   const actions = node('div', 'event-actions');
-  const more = node('button', 'event-more', 'Детальніше');
-  more.type = 'button';
+  const more = createOpener(item, 'event-more', 'Детальніше');
   more.setAttribute('aria-label', `Детальніше: ${item.title}`);
-  more.addEventListener('click', () => openDetails(item));
   actions.append(more);
   if (item.link) {
     const link = node('a', 'event-link', item.kind.action);
@@ -189,6 +189,17 @@ function createEventCard(item) {
   card.append(cover, body);
   if (item.status) card.append(node('span', `badge ${item.status}`, STATUS_LABELS[item.status]));
   return card;
+}
+
+// Веде на сторінку івенту, якщо вона є, інакше відкриває вікно.
+function createOpener(item, className, text) {
+  const opener = node(item.page ? 'a' : 'button', className, text);
+  if (item.page) opener.href = item.page;
+  else {
+    opener.type = 'button';
+    opener.addEventListener('click', () => openDetails(item));
+  }
+  return opener;
 }
 
 // Кожен том в окремому ряду, один під одним.
@@ -222,7 +233,7 @@ function renderNow() {
   now.className = `now ${event.status}`;
   now.querySelector('small').textContent = STATUS_LABELS[event.status];
   now.querySelector('span').textContent = event.title;
-  now.onclick = () => openDetails(event);
+  now.onclick = () => (event.page ? location.assign(event.page) : openDetails(event));
 }
 
 const pluralForm = new Intl.PluralRules('uk');

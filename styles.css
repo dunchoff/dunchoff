@@ -191,7 +191,7 @@ h1 { font: 900 clamp(2.1rem, 6vw, 3.8rem)/1.02 var(--display); letter-spacing: -
 .event-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .event-soon { color: var(--gold); font-size: .86rem; }
 .event-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
-.event-more { position: relative; z-index: 1; min-height: 32px; padding: 0 13px; border: 1px solid var(--accent-line); border-radius: 9px; color: var(--accent-text); background: var(--accent-soft); font-size: .84rem; font-weight: 600; transition: border-color .2s; }
+.event-more { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 32px; padding: 0 13px; border: 1px solid var(--accent-line); border-radius: 9px; color: var(--accent-text); background: var(--accent-soft); font-size: .84rem; font-weight: 600; transition: border-color .2s; }
 .event-more:hover { border-color: var(--accent-text); }
 @media (min-width: 861px) { .event-summary { -webkit-line-clamp: 4; } }
 .seasons { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; }

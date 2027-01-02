@@ -138,7 +138,7 @@ function renderRows() {
 
 // Розділи івенту разом із прихованими, кожен на своєму місці.
 function allSections(event) {
-  const sections = [...(event.sections || [])];
+  const sections = (event.sections || []).filter((section) => !MARATHON.isSaved(section));
   for (const { place, ...section } of drafts.get(event.id)?.sections || []) sections.splice(place, 0, { ...section, is_hidden: true });
   return sections;
 }
@@ -414,6 +414,76 @@ function readSections() {
   });
 }
 
+// Марафон: роки й відгук до кожної гри, фільму та серіалу.
+function showMarathon(event) {
+  const box = $('#marathon');
+  box.hidden = event?.id !== MARATHON.EVENT_ID;
+  $('#sections').hidden = !box.hidden;
+  $('#marathon-list').replaceChildren(...(box.hidden ? [] : MARATHON.getItems(event.sections).map(createMarathonGroup)));
+}
+
+function createMarathonGroup(group) {
+  const box = document.createElement('div');
+  box.className = 'marathon-group';
+  const heading = document.createElement('h3');
+  heading.textContent = group.title;
+  box.append(heading, ...group.items.map(createMarathonItem));
+  return box;
+}
+
+function createMarathonItem(item) {
+  const box = document.createElement('details');
+  box.className = 'marathon-item';
+  const summary = document.createElement('summary');
+  const image = document.createElement('img');
+  image.src = resolveImage(`assets/images/resident-evil/${item.id}.jpg`);
+  image.alt = '';
+  image.loading = 'lazy';
+  const title = document.createElement('b');
+  title.textContent = `${item.title} (${item.date.match(/\d{4}/)[0]})`;
+  const state = document.createElement('small');
+  summary.append(image, title, state);
+
+  const checks = document.createElement('div');
+  checks.className = 'marathon-years';
+  checks.setAttribute('role', 'group');
+  checks.setAttribute('aria-label', `Роки: ${item.title}`);
+  checks.append(...MARATHON.getYears().map((year) => {
+    const label = document.createElement('label');
+    label.className = 'check';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = year;
+    input.checked = item.years.includes(year);
+    label.append(input, String(year));
+    return label;
+  }));
+  const label = document.createElement('label');
+  const review = document.createElement('textarea');
+  review.rows = 5;
+  review.value = item.review;
+  review.placeholder = 'Якщо лишити порожнім, значка на сайті не буде.';
+  label.append('Відгук', review);
+
+  box.getData = () => ({
+    years: [...checks.querySelectorAll('input:checked')].map((input) => Number(input.value)),
+    review: review.value.trim(),
+  });
+  const showState = () => {
+    const data = box.getData();
+    state.textContent = [data.years.join(', '), data.review && 'є відгук'].filter(Boolean).join(' · ') || 'не позначено';
+  };
+  box.addEventListener('input', showState);
+  showState();
+  box.dataset.id = item.id;
+  box.append(summary, checks, label);
+  return box;
+}
+
+function readMarathon() {
+  return { kind: MARATHON.KIND, items: Object.fromEntries([...document.querySelectorAll('.marathon-item')].map((box) => [box.dataset.id, box.getData()])) };
+}
+
 // Шукає історію останнього тому: у кожного тому вона своя.
 function findStory() {
   const titleOf = (box) => box.querySelector('[data-field="title"]').value.trim();
@@ -461,6 +531,7 @@ function openEditor(event = null) {
     ? 'Кожен том починає новий ряд кнопок, а все після нього належить до цього тому. Впиши назву гри або встав посилання Steam, і картинка додасться сама.'
     : 'Щоб редагувати сезони, запусти supabase/event_sections.sql у Supabase.';
   if (canEditSections) (event ? allSections(event) : []).forEach(addSection);
+  showMarathon(event);
   setPreview(event?.image_url ? resolveImage(event.image_url) : '');
   $('#editor').showModal();
 }
@@ -515,6 +586,8 @@ $('#event-form').addEventListener('submit', async (submit) => {
           if (isHidden) hidden.push({ ...section, place });
           else data.sections.push(section);
         });
+        // Без назви, тож серед кнопок івенту цей запис не з'являється.
+        if (!$('#marathon').hidden) data.sections.push(readMarathon());
       }
       if (field.cover.files[0]) data.image_url = await DB.uploadCover(await shrinkImage(field.cover.files[0]));
       if (editing) {
