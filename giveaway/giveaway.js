@@ -144,6 +144,8 @@ function createDraw(draw, now, leaders, entries, states) {
     card.append(node('span', `badge draw-state ${state.status === 'active' ? 'live' : 'done'}`, Giveaway.STATUSES[state.status]));
   }
   card.append(node('h2', '', `${draw.title} ${now.year}`));
+  const support = draw.support?.[now.year];
+  if (support) card.append(node('p', 'draw-support', `💜 За підтримки ${support}`));
   if (draw.prize) card.append(node('p', 'draw-extra', `Приз: ${draw.prize}`));
   if (state?.winner) card.append(node('p', 'draw-extra', `🏆 Переможець: ${state.winner}`));
   const list = node('ol', '', '');

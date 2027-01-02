@@ -5,6 +5,7 @@
 .draw-state { justify-self: start; }
 .draw h2 { font: 800 1.35rem/1.2 var(--display); letter-spacing: -.02em; }
 .draw-extra { color: var(--gold); font-weight: 600; overflow-wrap: anywhere; }
+.draw-support { color: var(--accent-text); font-weight: 600; overflow-wrap: anywhere; }
 .draw ol { display: grid; margin: 0; padding: 0; list-style: none; }
 .draw ol li { display: grid; gap: 2px; padding: 11px 0; border-top: 1px solid var(--line); }
 .draw ol li small { color: var(--muted); font: 400 .75rem/1.4 var(--mono); }
