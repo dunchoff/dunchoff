@@ -76,7 +76,7 @@ function showYear() {
     card.classList.toggle('is-played', played.has(card.dataset.id));
     card.classList.toggle('is-dim', played.size > 0 && !played.has(card.dataset.id));
   });
-  let text = 'Натисни на рік, щоб побачити, що проходили й дивилися тоді.';
+  let text = 'Натисни на рік, щоб виділити пройдене.';
   if (selectedYear && played.size) text = `${selectedYear}: виділено ${played.size} із ${all.length}.`;
   else if (selectedYear) text = selectedYear === years.at(-1) ? `Марафон ${selectedYear} ще попереду.` : `За ${selectedYear} рік поки нічого не позначено.`;
   $('#year-note').textContent = text;
@@ -96,6 +96,18 @@ function render() {
   }));
   showYear();
 }
+
+// Кнопки над роками переносять до розділу. Відступ рахуємо від панелі, що лишається вгорі.
+$('#jump').append(...groups.map((group, index) => {
+  const button = node('button', 'chip', group.title);
+  button.type = 'button';
+  button.addEventListener('click', () => {
+    const section = catalog.children[index];
+    section.style.scrollMarginTop = `${document.querySelector('.re-years').offsetHeight + 14}px`;
+    section.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+  return button;
+}));
 
 $('#years').append(...years.map((year) => {
   const button = node('button', 'month', year);
